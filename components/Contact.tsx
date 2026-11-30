@@ -50,24 +50,75 @@ export default function Contact() {
       message: formState.message,
     };
 
+    const accessKey =
+      process.env.NEXT_PUBLIC_WEB3FORMS_KEY ||
+      "203197a5-d7d4-424c-b13e-3d145e0d66b7";
+
     try {
-      const response = await fetch("/api/contact", {
+      // 1. Direct Web3Forms submission from the client browser
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          ...payload,
+          subject: `[Portfolio Comms] New Transmission from ${payload.name}`,
+          from_name: "Portfolio Comms Terminal",
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (data.success || response.ok) {
+        setStatus("success");
+        setFormState({ name: "", email: "", message: "" });
+        setTimeout(() => setStatus("idle"), 4000);
+        return;
+      }
+
+      // 2. Fallback to server route if direct submission needed
+      const serverRes = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const serverData = await serverRes.json().catch(() => ({}));
 
-      if (response.ok) {
+      if (serverRes.ok && serverData.ok) {
         setStatus("success");
         setFormState({ name: "", email: "", message: "" });
         setTimeout(() => setStatus("idle"), 4000);
       } else {
         setStatus("idle");
-        alert(data.error || "Transmission error. Please try again or reach out directly via email.");
+        alert(
+          data.message ||
+            serverData.error ||
+            "Transmission error. Please try again or reach out directly via email."
+        );
       }
     } catch {
+      // If direct fetch had a network error, attempt server route as fallback
+      try {
+        const serverRes = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const serverData = await serverRes.json().catch(() => ({}));
+        if (serverRes.ok && serverData.ok) {
+          setStatus("success");
+          setFormState({ name: "", email: "", message: "" });
+          setTimeout(() => setStatus("idle"), 4000);
+          return;
+        }
+      } catch {
+        // ignore
+      }
+
       setStatus("idle");
       alert("Network transmission error. Please reach out directly via email.");
     }

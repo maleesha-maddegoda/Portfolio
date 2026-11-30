@@ -55,7 +55,6 @@ export async function POST(request: Request) {
 
   // 4. Honeypot check for automated spam bots
   if (body.bot_field || body.honeypot) {
-    // Return simulated success without dispatching spam
     return NextResponse.json({ ok: true, message: "Transmission received." });
   }
 
@@ -85,18 +84,10 @@ export async function POST(request: Request) {
     );
   }
 
-  // 6. Access Key Check
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
-  if (!accessKey) {
-    console.error("WEB3FORMS_ACCESS_KEY is not configured in server environment.");
-    return NextResponse.json(
-      {
-        error:
-          "Contact transmission service is currently unavailable. Please reach out directly via email.",
-      },
-      { status: 503 }
-    );
-  }
+  // 6. Access Key Check (with default public key fallback)
+  const accessKey =
+    process.env.WEB3FORMS_ACCESS_KEY ||
+    "203197a5-d7d4-424c-b13e-3d145e0d66b7";
 
   // 7. Dispatch to Web3Forms
   try {
@@ -117,12 +108,29 @@ export async function POST(request: Request) {
       }),
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    let data: { success?: boolean; message?: string } = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      console.warn("Web3Forms response was not JSON:", rawText.slice(0, 120));
+      return NextResponse.json(
+        {
+          error:
+            "Provider verification challenge in effect. Please submit directly via the web form.",
+        },
+        { status: 502 }
+      );
+    }
 
     if (!data.success) {
       console.error("Web3Forms submission response error:", data);
       return NextResponse.json(
-        { error: "Failed to dispatch message to recipient. Please try again." },
+        {
+          error:
+            data.message ||
+            "Failed to dispatch message to recipient. Please try again.",
+        },
         { status: 502 }
       );
     }
