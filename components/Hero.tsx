@@ -152,7 +152,7 @@ export default function Hero() {
             transition={{ delay: 0.3 }}
           >
             <span>AI &amp; ML ENGINEER</span>
-            <span className="text-white/40">//</span>
+            <span className="text-white/40">{"//"}</span>
             <span>FULL-STACK DEVELOPER</span>
           </motion.div>
 

@@ -324,14 +324,12 @@ export default function Projects({
                 {/* Database Grid */}
                 {filteredProjects.length === 0 ? (
                   <div className="p-8 border border-[rgba(183,255,69,0.2)] bg-[#0C130F] text-center font-mono text-sm text-[#AAB6AA]">
-                    No repositories found in category <span className="text-[#B7FF45]">"{activeFilter}"</span>. Select "All" to view all repositories.
+                    No repositories found in category <span className="text-[#B7FF45]">&quot;{activeFilter}&quot;</span>. Select &quot;All&quot; to view all repositories.
                   </div>
                 ) : (
                   <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <AnimatePresence mode="popLayout">
                       {filteredProjects.map((project) => {
-                        const primary = project.live ?? project.github;
-
                         return (
                           <motion.div
                             layout

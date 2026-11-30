@@ -57,57 +57,19 @@ export default function Contact() {
         body: JSON.stringify(payload),
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (response.ok) {
-        setStatus("success");
-        setFormState({ name: "", email: "", message: "" });
-        setTimeout(() => setStatus("idle"), 4000);
-        return;
-      }
-
-      // Fallback directly to Web3Forms API
-      const fallbackRes = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: "203197a5-d7d4-424c-b13e-3d145e0d66b7",
-          ...payload,
-          subject: `[Portfolio Comms] New Transmission from ${payload.name}`,
-          from_name: "Portfolio Comms Terminal",
-        }),
-      });
-
-      if (fallbackRes.ok) {
         setStatus("success");
         setFormState({ name: "", email: "", message: "" });
         setTimeout(() => setStatus("idle"), 4000);
       } else {
         setStatus("idle");
-        alert("Transmission error. Please try again or reach out directly via email.");
+        alert(data.error || "Transmission error. Please try again or reach out directly via email.");
       }
     } catch {
-      try {
-        const fallbackRes = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: "203197a5-d7d4-424c-b13e-3d145e0d66b7",
-            ...payload,
-            subject: `[Portfolio Comms] New Transmission from ${payload.name}`,
-            from_name: "Portfolio Comms Terminal",
-          }),
-        });
-
-        if (fallbackRes.ok) {
-          setStatus("success");
-          setFormState({ name: "", email: "", message: "" });
-          setTimeout(() => setStatus("idle"), 4000);
-          return;
-        }
-      } catch {
-        // ignore
-      }
       setStatus("idle");
-      alert("Network transmission error. Please try again later.");
+      alert("Network transmission error. Please reach out directly via email.");
     }
   };
 
@@ -326,7 +288,7 @@ export default function Contact() {
           <p className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 bg-[#B7FF45] rounded-full" />
             <span>SYSTEM STATUS: OPERATIONAL</span>
-            <span className="text-white/20">//</span>
+            <span className="text-white/20">{"//"}</span>
             <span>ENGINEERED BY <strong className="text-[#B7FF45] font-semibold">{personalInfo.name.toUpperCase()}</strong></span>
           </p>
 

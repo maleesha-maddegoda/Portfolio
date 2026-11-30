@@ -1,29 +1,104 @@
 import { NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getClientIp,
+  isValidEmail,
+  sanitizeString,
+  validateOrigin,
+} from "@/lib/security";
 
 export const runtime = "nodejs";
 
-const WEB3FORMS_KEY = process.env.WEB3FORMS_ACCESS_KEY || "203197a5-d7d4-424c-b13e-3d145e0d66b7";
-
 export async function POST(request: Request) {
-  let body: { name?: unknown; email?: unknown; message?: unknown };
+  // 1. Origin verification (CSRF protection)
+  if (!validateOrigin(request)) {
+    return NextResponse.json(
+      { error: "Request origin not authorized." },
+      { status: 403 }
+    );
+  }
+
+  // 2. IP-based Rate Limiting: 5 requests per 10 minutes per IP
+  const clientIp = getClientIp(request);
+  const rateLimit = checkRateLimit(`contact:${clientIp}`, 5, 10 * 60 * 1000);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many contact transmissions. Please wait a few minutes before trying again.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString(),
+        },
+      }
+    );
+  }
+
+  // 3. Payload size check & parsing
+  let body: Record<string, unknown>;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > 10000) {
+      return NextResponse.json(
+        { error: "Payload exceeds allowable limit." },
+        { status: 413 }
+      );
+    }
+    body = JSON.parse(raw);
   } catch {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid JSON transmission format." },
+      { status: 400 }
+    );
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "All transmission parameters are required." }, { status: 400 });
+  // 4. Honeypot check for automated spam bots
+  if (body.bot_field || body.honeypot) {
+    // Return simulated success without dispatching spam
+    return NextResponse.json({ ok: true, message: "Transmission received." });
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length > 100 || email.length > 200 || message.length > 5000) {
-    return NextResponse.json({ error: "Invalid contact parameters." }, { status: 400 });
+  // 5. Strict input validation
+  const name = sanitizeString(body.name, 100, 2);
+  const email = sanitizeString(body.email, 254, 5);
+  const message = sanitizeString(body.message, 5000, 10);
+
+  if (!name) {
+    return NextResponse.json(
+      { error: "Please provide a valid name (2 to 100 characters)." },
+      { status: 400 }
+    );
   }
 
+  if (!email || !isValidEmail(email)) {
+    return NextResponse.json(
+      { error: "Please provide a valid email address." },
+      { status: 400 }
+    );
+  }
+
+  if (!message) {
+    return NextResponse.json(
+      { error: "Please provide a message between 10 and 5,000 characters." },
+      { status: 400 }
+    );
+  }
+
+  // 6. Access Key Check
+  const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
+  if (!accessKey) {
+    console.error("WEB3FORMS_ACCESS_KEY is not configured in server environment.");
+    return NextResponse.json(
+      {
+        error:
+          "Contact transmission service is currently unavailable. Please reach out directly via email.",
+      },
+      { status: 503 }
+    );
+  }
+
+  // 7. Dispatch to Web3Forms
   try {
     const response = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
@@ -31,8 +106,9 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
+      signal: AbortSignal.timeout(10000), // 10s timeout
       body: JSON.stringify({
-        access_key: WEB3FORMS_KEY,
+        access_key: accessKey,
         name,
         email,
         message,
@@ -44,13 +120,19 @@ export async function POST(request: Request) {
     const data = await response.json();
 
     if (!data.success) {
-      console.error("Web3Forms submission failed:", data);
-      return NextResponse.json({ error: data.message || "Failed to dispatch message." }, { status: 502 });
+      console.error("Web3Forms submission response error:", data);
+      return NextResponse.json(
+        { error: "Failed to dispatch message to recipient. Please try again." },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ ok: true, message: "Transmission received." });
   } catch (error) {
-    console.error("Web3Forms transmission error:", error);
-    return NextResponse.json({ error: "Network transmission error." }, { status: 500 });
+    console.error("Web3Forms transmission network error:", error);
+    return NextResponse.json(
+      { error: "Network error occurred while sending message." },
+      { status: 500 }
+    );
   }
 }

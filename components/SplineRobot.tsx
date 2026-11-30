@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import React, { Component, useCallback, useEffect, useRef, type ReactNode } from "react";
 import Spline from "@splinetool/react-spline";
 import type { Application } from "@splinetool/runtime";
 
@@ -81,7 +81,39 @@ const disableRuntimeLogo = (spline: SplineApp) => {
   spline._renderer?.pipeline?.updateRenderToScreen?.();
 };
 
-export default function SplineRobot() {
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+/** Error boundary to gracefully catch any network or CDN fetch errors from Spline */
+class SplineErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn("Spline 3D Scene could not be loaded:", error.message);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      // Graceful fallback: render null so companion aura glow remains visible without breaking page
+      return null;
+    }
+    return this.props.children;
+  }
+}
+
+function SplineSceneContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const splineRef = useRef<SplineApp | null>(null);
 
@@ -98,23 +130,25 @@ export default function SplineRobot() {
     if (splineRef.current) {
       disableRuntimeLogo(splineRef.current);
       splineRef.current.setBackgroundColor(TRANSPARENT_BACKGROUND);
-      splineRef.current.requestRender();
     }
   }, []);
 
   const cleanSplineChrome = useCallback(() => {
-    if (!containerRef.current) return;
-
-    hideSplineBranding(containerRef.current);
+    if (containerRef.current) {
+      hideSplineBranding(containerRef.current);
+    }
     makeSceneTransparent();
   }, [makeSceneTransparent]);
 
   useEffect(() => {
     cleanSplineChrome();
 
-    const timers = [250, 750, 1500, 3000].map((delay) =>
-      window.setTimeout(cleanSplineChrome, delay),
-    );
+    const timers = [
+      window.setTimeout(cleanSplineChrome, 120),
+      window.setTimeout(cleanSplineChrome, 450),
+      window.setTimeout(cleanSplineChrome, 1200),
+      window.setTimeout(cleanSplineChrome, 2500),
+    ];
 
     const domObserver = new MutationObserver(cleanSplineChrome);
     if (containerRef.current) {
@@ -173,5 +207,13 @@ export default function SplineRobot() {
         onLoad={handleLoad}
       />
     </div>
+  );
+}
+
+export default function SplineRobot() {
+  return (
+    <SplineErrorBoundary>
+      <SplineSceneContent />
+    </SplineErrorBoundary>
   );
 }

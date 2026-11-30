@@ -262,16 +262,20 @@ export async function fetchGitHubProjects(): Promise<MinorProject[]> {
         `Production-grade repository exploring ${category.toLowerCase()} architecture, clean code standards, and modern deployment.`;
       const tags = getRepoTags(repo);
       const live =
-        repo.homepage && repo.homepage.startsWith("http")
+        repo.homepage && (repo.homepage.startsWith("https://") || repo.homepage.startsWith("http://"))
           ? repo.homepage
           : undefined;
+      const githubUrl =
+        repo.html_url && (repo.html_url.startsWith("https://") || repo.html_url.startsWith("http://"))
+          ? repo.html_url
+          : `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(repo.name)}`;
 
       return {
         title,
         description,
         tags,
         category,
-        github: repo.html_url,
+        github: githubUrl,
         live,
         stars: repo.stargazers_count,
         updatedAt: repo.pushed_at,

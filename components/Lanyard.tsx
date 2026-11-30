@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useRef, useState, useMemo, useEffect, Suspense } from "react";
@@ -21,15 +22,6 @@ declare module "@react-three/fiber" {
   interface ThreeElements {
     meshLineGeometry: any;
     meshLineMaterial: any;
-  }
-}
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      meshLineGeometry: any;
-      meshLineMaterial: any;
-    }
   }
 }
 
@@ -237,11 +229,15 @@ function LanyardScene({
   const { gl, viewport } = useThree();
 
   // Load profile photo directly into GPU memory with Drei's useTexture
-  const profileTexture = useTexture("/profile.jpg");
-  profileTexture.colorSpace = THREE.SRGBColorSpace;
-  // Center and scale to cover full card cleanly without stretching
-  profileTexture.repeat.set(0.75, 1);
-  profileTexture.offset.set(0.125, 0);
+  const rawTexture = useTexture("/profile.jpg");
+  const profileTexture = useMemo(() => {
+    const tex = rawTexture.clone();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.repeat.set(0.75, 1);
+    tex.offset.set(0.125, 0);
+    tex.needsUpdate = true;
+    return tex;
+  }, [rawTexture]);
 
   const fixed = useRef<RapierRigidBody>(null!);
   const j1 = useRef<RapierRigidBody>(null!);

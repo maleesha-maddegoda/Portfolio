@@ -71,7 +71,6 @@ import {
   SiLangchain,
   SiSupabase,
   SiRedis,
-  SiExpo,
 } from "react-icons/si";
 import { FaJava, FaDatabase } from "react-icons/fa";
 import { VscVscode } from "react-icons/vsc";
