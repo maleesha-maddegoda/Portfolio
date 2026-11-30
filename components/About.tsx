@@ -1,8 +1,30 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { personalInfo, heroStats } from "@/data/portfolio";
 import SectionHeader from "@/components/SectionHeader";
+
+/** Subtle cyber loading skeleton while WebGL and Rapier WASM initialize */
+function LanyardSkeleton() {
+  return (
+    <div className="w-full h-full min-h-[460px] md:min-h-[500px] flex flex-col items-center justify-center relative overflow-visible select-none">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 border-2 border-[#a3e635]/20 border-t-[#a3e635] rounded-full animate-spin" />
+        <div className="font-mono text-xs text-[#a3e635] tracking-[0.2em] flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] animate-pulse" />
+          <span>INITIALIZING 3D LANYARD...</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Dynamically import 3D Physics Lanyard with SSR disabled to prevent WASM/window errors
+const Lanyard = dynamic(() => import("@/components/Lanyard"), {
+  ssr: false,
+  loading: () => <LanyardSkeleton />,
+});
 
 const fadeUp = {
   hidden: { opacity: 0, y: 25 },
@@ -31,104 +53,39 @@ export default function About() {
 
       <div className="grid grid-cols-2 lg:grid-cols-12 gap-4">
 
-        {/* ── Photo HUD Terminal ── */}
+        {/* ── Left Column: 3D Physics Lanyard hanging directly from horizontal line ── */}
         <motion.div
-          className="col-span-2 lg:col-span-4 lg:row-span-2 min-h-[460px] bg-[#0C130F] text-[#F5F8F4] flex flex-col justify-between overflow-hidden relative border border-[rgba(183,255,69,0.25)] shadow-[0_0_25px_rgba(0,0,0,0.6)] group"
+          className="col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative -mt-14 z-20 overflow-visible"
           custom={0}
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
         >
-          {/* Futuristic corner brackets */}
-          <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-[#B7FF45] z-20 pointer-events-none" />
-          <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[#B7FF45] z-20 pointer-events-none" />
-          <div className="absolute bottom-12 left-2 w-3 h-3 border-b-2 border-l-2 border-[#B7FF45] z-20 pointer-events-none" />
-          <div className="absolute bottom-12 right-2 w-3 h-3 border-b-2 border-r-2 border-[#B7FF45] z-20 pointer-events-none" />
-
-          {/* Telemetry header tag */}
-          <div className="px-4 py-2.5 bg-[#050806]/90 border-b border-[rgba(183,255,69,0.18)] font-mono text-[0.68rem] tracking-[0.2em] uppercase text-[#AAB6AA] flex items-center justify-between z-10">
-            <span className="flex items-center gap-1.5 text-[#B7FF45]">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#B7FF45] animate-pulse" />
-              PROFILE_ID::MM-2026
-            </span>
-            <span className="text-white/40">SEC//01</span>
-          </div>
-
-          <div className="relative flex-1 min-h-[360px] overflow-hidden">
-            <img
-              src="/profile.jpg"
-              alt={personalInfo.name}
-              className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-
-            {/* Futuristic HUD scanning beam */}
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-[#B7FF45]/10 to-transparent h-12 w-full animate-hud-scan opacity-60" />
-
-            {/* Subtle green overlay gradient */}
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#0C130F] via-transparent to-transparent opacity-80" />
-
-            {/* Floating tech HUD chips strictly placed in outer corners (zero overlap with face) */}
-            {/* Top-Left: Python & PyTorch */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ repeat: Infinity, duration: 3.2, ease: "easeInOut" }}
-              className="absolute left-2.5 top-2.5 px-2 py-1 bg-[#050806]/90 backdrop-blur-md border border-[#B7FF45]/40 text-[0.68rem] font-mono text-[#F5F8F4] flex items-center gap-1.5 shadow-[0_0_10px_rgba(183,255,69,0.2)] z-10"
-            >
-              <i className="devicon-python-plain colored text-xs" />
-              <span>Python / PyTorch</span>
-            </motion.div>
-
-            {/* Top-Right: Next.js & React */}
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ repeat: Infinity, duration: 3.8, ease: "easeInOut", delay: 0.5 }}
-              className="absolute right-2.5 top-2.5 px-2 py-1 bg-[#050806]/90 backdrop-blur-md border border-[#B7FF45]/40 text-[0.68rem] font-mono text-[#F5F8F4] flex items-center gap-1.5 shadow-[0_0_10px_rgba(183,255,69,0.2)] z-10"
-            >
-              <i className="devicon-react-original colored text-xs" />
-              <span>Next.js / React</span>
-            </motion.div>
-
-            {/* Bottom-Left: Neural Architectures on dark jacket */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ repeat: Infinity, duration: 4.2, ease: "easeInOut", delay: 1 }}
-              className="absolute left-2.5 bottom-3 px-2 py-1 bg-[#050806]/90 backdrop-blur-md border border-[#B7FF45]/50 text-[0.68rem] font-mono text-[#B7FF45] flex items-center gap-1.5 shadow-[0_0_12px_rgba(183,255,69,0.25)] z-10"
-            >
-              <span className="w-1.5 h-1.5 bg-[#B7FF45] rounded-full animate-ping" />
-              <span>NEURAL ARCHITECTURES</span>
-            </motion.div>
-
-            {/* Bottom-Right: LLMs & GenAI on dark jacket */}
-            <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ repeat: Infinity, duration: 3.9, ease: "easeInOut", delay: 1.5 }}
-              className="absolute right-2.5 bottom-3 px-2 py-1 bg-[#050806]/90 backdrop-blur-md border border-[#B7FF45]/50 text-[0.68rem] font-mono text-[#8CFF72] flex items-center gap-1 shadow-[0_0_12px_rgba(183,255,69,0.25)] z-10"
-            >
-              <span className="text-[#B7FF45] text-xs">⚡</span>
-              <span>LLMs &amp; GenAI</span>
-            </motion.div>
+          {/* 3D Physics Lanyard Canvas Container hanging flush from the <hr> / border-b */}
+          <div className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-none" style={{ touchAction: "none" }}>
+            <Lanyard />
           </div>
 
           {/* ── HUD Telemetry Core Stack Tray ── */}
-          <div className="px-3.5 py-2.5 bg-[#050806]/95 border-t border-[rgba(183,255,69,0.18)]">
+          <div className="mt-2 px-3.5 py-2.5 bg-[#0C130F] border border-[rgba(163,230,53,0.2)] shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <div className="flex items-center justify-between font-mono text-[0.62rem] text-[#778379] uppercase tracking-widest mb-1.5">
-              <span className="text-[#B7FF45]">CORE CAPABILITIES:</span>
+              <span className="text-[#a3e635]">CORE CAPABILITIES:</span>
               <span>ACTIVE MATRIX</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">Computer Vision</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">YOLOv8</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#B7FF45]">FastAPI</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">Node.js</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#8CFF72]">TypeScript</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">PostgreSQL</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">Computer Vision</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">YOLOv8</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#a3e635]">FastAPI</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">Node.js</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#8CFF72]">TypeScript</span>
+              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">PostgreSQL</span>
             </div>
           </div>
 
-          <div className="px-4 py-3 bg-[#050806] font-mono text-[0.72rem] tracking-wider text-[#AAB6AA] flex justify-between items-center border-t border-[rgba(183,255,69,0.18)]">
+          <div className="px-4 py-3 bg-[#050806] font-mono text-[0.72rem] tracking-wider text-[#AAB6AA] flex justify-between items-center border border-t-0 border-[rgba(163,230,53,0.2)]">
             <span className="text-[#F5F8F4] font-semibold">{personalInfo.university}</span>
-            <span className="text-[#B7FF45]">{personalInfo.specialization}</span>
+            <span className="text-[#a3e635]">{personalInfo.specialization}</span>
           </div>
         </motion.div>
 
