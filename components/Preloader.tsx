@@ -5,8 +5,10 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 
 // ─── Timing ────────────────────────────────────────────────
-const LOAD = 9500;   // ms: wander → constellation forms → counter reaches 100% (~10 s total with SETTLE)
-const SETTLE = 500;  // ms: hold on the finished constellation before the exit
+// Optimized duration (~3.8s total): preserves all 4 status phases, constellation convergence,
+// and typewriter phrases while keeping the experience snappy and respectful of visitor time.
+const LOAD = 3600;   // ms: wander → constellation forms → counter reaches 100%
+const SETTLE = 400;  // ms: hold on the finished constellation before the exit
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 // Status line under the bar, keyed to progress
@@ -33,6 +35,22 @@ interface Node {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/** Safely unlock page scrolling across both body and documentElement */
+function unlockPageScroll() {
+  if (typeof document === "undefined") return;
+  try {
+    document.body.style.overflow = "";
+    document.body.style.removeProperty("overflow");
+    document.documentElement.style.overflow = "";
+    document.documentElement.style.removeProperty("overflow");
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.width = "";
+  } catch {
+    // Gracefully handle any security/DOM errors
+  }
+}
 
 /** Sample points every `step` px along a polyline, with a little perpendicular jitter. */
 function samplePath(pts: [number, number][], step: number, jitter: number) {
@@ -85,25 +103,48 @@ export default function Preloader() {
   const status = STATUS.find(([t]) => progress < t)?.[1] ?? STATUS[STATUS.length - 1][1];
   const pct = Math.round(progress * 100);
 
-  // Lock scroll while the intro plays & guarantee view starts at top
+  // Lock scroll while the intro plays & guarantee view starts at top;
+  // Always restore overflow when done or when component unmounts.
   useEffect(() => {
-    window.scrollTo(0, 0);
-    document.body.style.overflow = done ? "" : "hidden";
-    if (done) {
+    if (!done) {
+      window.scrollTo(0, 0);
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      unlockPageScroll();
       window.scrollTo(0, 0);
     }
+
     return () => {
-      document.body.style.overflow = "";
+      unlockPageScroll();
     };
   }, [done]);
+
+  // Window unload / pagehide safety cleanup to prevent locked scroll on navigation
+  useEffect(() => {
+    const handleUnload = () => {
+      unlockPageScroll();
+    };
+    window.addEventListener("beforeunload", handleUnload);
+    window.addEventListener("pagehide", handleUnload);
+    return () => {
+      unlockPageScroll();
+      window.removeEventListener("beforeunload", handleUnload);
+      window.removeEventListener("pagehide", handleUnload);
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!canvas || !ctx) {
+      unlockPageScroll();
+      setDone(true);
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const load = reduced ? 900 : LOAD;
+    const load = reduced ? 800 : LOAD;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let W = 0;
     let H = 0;
@@ -119,8 +160,6 @@ export default function Preloader() {
       H = canvas.height = Math.floor(window.innerHeight * dpr);
       canvas.style.width = window.innerWidth + "px";
       canvas.style.height = window.innerHeight + "px";
-      // A zero-size window (hidden tab, background preview, mid-resize) has
-      // nothing to draw; the resize listener rebuilds once a real size exists.
       if (W <= 0 || H <= 0) {
         nodes = [];
         return;
@@ -128,7 +167,6 @@ export default function Preloader() {
 
       // Monogram box: large, behind the name, a touch above centre
       const bw = Math.min(W * 0.8, H * 1.05, 960 * dpr);
-      // Portrait screens get taller letters so the monogram still frames the name
       const bh = Math.min(bw * (W < H ? 1.2 : 0.62), H * 0.6);
       cx = W / 2;
       cy = H * 0.46;
@@ -139,7 +177,6 @@ export default function Preloader() {
       const spine = monogram(cx - bw / 2, cy - bh / 2, bw, bh).flatMap((p) =>
         samplePath(p, step, step * 0.32)
       );
-      // Satellites beside the strokes turn a dotted line into clustered constellation chains
       const targets: [number, number][] = [];
       for (const [x, y] of spine) {
         targets.push([x, y]);
@@ -151,7 +188,6 @@ export default function Preloader() {
       }
 
       nodes = targets.map(([tx, ty]) => {
-        // Start scattered inside a soft ellipse around the centre
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random());
         const wx = cx + Math.cos(a) * r * spreadX;
@@ -185,87 +221,103 @@ export default function Preloader() {
     const finish = () => {
       if (finished) return;
       finished = true;
-      window.setTimeout(() => setDone(true), SETTLE);
+      unlockPageScroll();
+      window.setTimeout(() => {
+        setDone(true);
+        unlockPageScroll();
+      }, SETTLE);
     };
-    // Safety net: never trap the visitor if animation frames are paused
-    const fallback = window.setTimeout(() => setDone(true), load + SETTLE + 2500);
+
+    // Safety net: always unlock and complete even if RAF is suspended or backgrounded
+    const fallback = window.setTimeout(() => {
+      unlockPageScroll();
+      setDone(true);
+    }, load + SETTLE + 1200);
 
     const loop = (now: number) => {
-      const dt = Math.min(48, now - prev);
-      prev = now;
-      const p = clamp01((now - start) / load);
-      // Counter eases out so it settles into 100% instead of slamming into it
-      const shown = 1 - Math.pow(1 - p, 1.6);
-      const pctNow = Math.round(shown * 100);
-      if (pctNow !== lastPct) {
-        lastPct = pctNow;
-        setProgress(shown);
-      }
+      try {
+        const dt = Math.min(48, now - prev);
+        prev = now;
+        const p = clamp01((now - start) / load);
+        const shown = 1 - Math.pow(1 - p, 1.6);
+        const pctNow = Math.round(shown * 100);
+        if (pctNow !== lastPct) {
+          lastPct = pctNow;
+          setProgress(shown);
+        }
 
-      // Convergence window: 25% → 80% of the load
-      const m = reduced ? 1 : clamp01((p - 0.25) / 0.55);
-      const linkDist = (reduced ? step * 1.75 : step * 1.75 + (1 - easeInOutCubic(m)) * step * 3.4);
+        // Convergence window: 25% → 80% of the load
+        const m = reduced ? 1 : clamp01((p - 0.25) / 0.55);
+        const linkDist = reduced ? step * 1.75 : step * 1.75 + (1 - easeInOutCubic(m)) * step * 3.4;
 
-      ctx.clearRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H);
 
-      for (const n of nodes) {
-        if (!reduced) {
-          // Wander inside the ellipse, bouncing softly off its edge
-          n.wx += n.vx * dt;
-          n.wy += n.vy * dt;
-          const ex = (n.wx - cx) / spreadX;
-          const ey = (n.wy - cy) / spreadY;
-          if (ex * ex + ey * ey > 1) {
-            n.vx = -n.vx;
-            n.vy = -n.vy;
+        for (const n of nodes) {
+          if (!reduced) {
+            n.wx += n.vx * dt;
+            n.wy += n.vy * dt;
+            const ex = (n.wx - cx) / spreadX;
+            const ey = (n.wy - cy) / spreadY;
+            if (ex * ex + ey * ey > 1) {
+              n.vx = -n.vx;
+              n.vy = -n.vy;
+            }
+            const local = easeInOutCubic(clamp01((m - n.delay) / (1 - n.delay)));
+            const shimmer = local * Math.sin(now / 520 + n.phase) * 0.6 * dpr;
+            n.x = n.wx + (n.tx - n.wx) * local + shimmer;
+            n.y = n.wy + (n.ty - n.wy) * local + shimmer;
           }
-          const local = easeInOutCubic(clamp01((m - n.delay) / (1 - n.delay)));
-          const shimmer = local * Math.sin(now / 520 + n.phase) * 0.6 * dpr;
-          n.x = n.wx + (n.tx - n.wx) * local + shimmer;
-          n.y = n.wy + (n.ty - n.wy) * local + shimmer;
         }
-      }
 
-      // Links: fade with distance
-      ctx.lineWidth = dpr;
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          if (Math.abs(dx) > linkDist || Math.abs(dy) > linkDist) continue;
-          const d = Math.hypot(dx, dy);
-          if (d > linkDist) continue;
-          ctx.strokeStyle = `rgba(183,255,69,${0.12 + (1 - d / linkDist) * 0.5})`;
+        // Links: fade with distance
+        ctx.lineWidth = dpr;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            if (Math.abs(dx) > linkDist || Math.abs(dy) > linkDist) continue;
+            const d = Math.hypot(dx, dy);
+            if (d > linkDist) continue;
+            ctx.strokeStyle = `rgba(183,255,69,${0.12 + (1 - d / linkDist) * 0.5})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+
+        // Nodes: soft halo + bright core
+        for (const n of nodes) {
+          ctx.fillStyle = "rgba(183,255,69,0.30)";
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          ctx.arc(n.x, n.y, 4.5 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#B7FF45";
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.8 * dpr, 0, Math.PI * 2);
+          ctx.fill();
         }
-      }
 
-      // Nodes: soft halo + bright core
-      for (const n of nodes) {
-        ctx.fillStyle = "rgba(183,255,69,0.30)";
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 4.5 * dpr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#B7FF45";
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.8 * dpr, 0, Math.PI * 2);
-        ctx.fill();
+        if (p >= 1) {
+          finish();
+        } else {
+          raf = requestAnimationFrame(loop);
+        }
+      } catch (err) {
+        console.error("Preloader loop error:", err);
+        finish();
       }
-
-      if (p >= 1) finish();
-      raf = requestAnimationFrame(loop);
     };
+
     raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(fallback);
       window.removeEventListener("resize", build);
+      unlockPageScroll();
     };
   }, []);
 
@@ -276,10 +328,18 @@ export default function Preloader() {
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-[9999] overflow-hidden bg-[#050806] text-[#F5F8F4]"
+          className={`fixed inset-0 z-[9999] overflow-hidden bg-[#050806] text-[#F5F8F4] ${
+            done ? "pointer-events-none" : ""
+          }`}
+          style={{
+            pointerEvents: done ? "none" : "auto",
+          }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, filter: "blur(8px)" }}
-          transition={{ duration: 0.7, ease: EASE_OUT }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
+          onAnimationComplete={() => {
+            unlockPageScroll();
+          }}
         >
           {/* Faint blueprint grid, fading out toward the edges */}
           <div
@@ -342,7 +402,7 @@ export default function Preloader() {
                   exit={{ y: -14, opacity: 0 }}
                   transition={{ duration: 0.28, ease: EASE_OUT }}
                 >
-                  <span className="text-[#B7FF45] mr-2">//</span>
+                  <span className="text-[#B7FF45] mr-2">{"//"}</span>
                   {phrase}
                 </motion.p>
               </AnimatePresence>

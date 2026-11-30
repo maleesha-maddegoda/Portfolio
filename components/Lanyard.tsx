@@ -295,7 +295,7 @@ function LanyardScene({
   const isDraggingRef = useRef(false);
   const prevPosition = useRef(new THREE.Vector3());
   const throwVelocity = useRef(new THREE.Vector3());
-  const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), []);
+  const planeRef = useRef(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0));
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
 
   // Global window pointer up fail-safe to prevent stuck drag states
@@ -319,26 +319,29 @@ function LanyardScene({
   }, [setIsDragging]);
 
   const handlePointerDown = (e: any) => {
-    e.stopPropagation();
-
-    // Prevent default browser gesture zoom on touch devices
-    if (e.nativeEvent?.preventDefault) {
-      e.nativeEvent.preventDefault();
-    }
-
-    // Capture pointer to track gestures even when leaving the mesh
-    try {
-      e.target?.setPointerCapture?.(e.pointerId);
-    } catch {}
-    try {
-      gl.domElement?.setPointerCapture?.(e.pointerId);
-    } catch {}
+    const isTouch = e.pointerType === "touch";
 
     pointerDownInfo.current = {
       x: e.clientX,
       y: e.clientY,
       time: performance.now(),
     };
+
+    // On mobile touch devices, do NOT call preventDefault() or capture pointer immediately,
+    // so vertical scrolling (pan-y) flows naturally across the entire screen!
+    if (isTouch) {
+      return;
+    }
+
+    // Desktop Mouse Dragging: full 3D drag & throw capability
+    e.stopPropagation();
+
+    try {
+      e.target?.setPointerCapture?.(e.pointerId);
+    } catch {}
+    try {
+      gl.domElement?.setPointerCapture?.(e.pointerId);
+    } catch {}
 
     if (card.current) {
       card.current.setBodyType(2 /* KinematicPositionBased */, true);
@@ -356,8 +359,6 @@ function LanyardScene({
   };
 
   const handlePointerUp = (e: any) => {
-    e.stopPropagation();
-
     try {
       e.target?.releasePointerCapture?.(e.pointerId);
     } catch {}
@@ -371,15 +372,15 @@ function LanyardScene({
     const elapsed = performance.now() - pointerDownInfo.current.time;
 
     // If gesture was a tap / quick click with minimal movement, flip between front and back!
-    if (dist < 8 && elapsed < 450) {
+    if (dist < 10 && elapsed < 450) {
       setIsFlipped((prev) => !prev);
     }
 
-    if (card.current) {
+    if (card.current && isDraggingRef.current) {
       card.current.setBodyType(0 /* Dynamic */, true);
       card.current.wakeUp();
 
-      if (dist >= 8) {
+      if (dist >= 10) {
         // Apply smooth throw momentum on release
         const vel = throwVelocity.current;
         card.current.setLinvel({ x: vel.x, y: vel.y, z: vel.z }, true);
@@ -431,9 +432,9 @@ function LanyardScene({
       raycaster.setFromCamera(state.pointer, state.camera);
       const target = new THREE.Vector3();
       const currentZ = card.current.translation().z;
-      plane.constant = -currentZ;
+      planeRef.current.constant = -currentZ;
 
-      if (raycaster.ray.intersectPlane(plane, target)) {
+      if (raycaster.ray.intersectPlane(planeRef.current, target)) {
         const nextX = target.x - dragOffset.current.x;
         const nextY = target.y - dragOffset.current.y;
         const nextZ = target.z - dragOffset.current.z;
@@ -686,10 +687,10 @@ export default function Lanyard() {
 
   return (
     <div
-      className="w-full h-full relative select-none overflow-visible touch-none"
+      className="w-full h-full relative select-none overflow-visible touch-pan-y"
       style={{
         cursor: isDragging ? "grabbing" : hovered ? "pointer" : "default",
-        touchAction: "none",
+        touchAction: "pan-y",
         userSelect: "none",
         WebkitUserSelect: "none",
       }}
@@ -698,8 +699,8 @@ export default function Lanyard() {
         camera={{ position: [0, 0, 12], fov: 25 }}
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
-        className="w-full h-full overflow-visible touch-none"
-        style={{ touchAction: "none" }}
+        className="w-full h-full overflow-visible touch-pan-y"
+        style={{ touchAction: "pan-y" }}
       >
         {/* Crisp neutral studio lighting */}
         <ambientLight intensity={1.5} />

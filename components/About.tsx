@@ -63,7 +63,7 @@ export default function About() {
           viewport={{ once: true }}
         >
           {/* 3D Physics Lanyard Canvas Container hanging flush from the <hr> / border-b */}
-          <div className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-none" style={{ touchAction: "none" }}>
+          <div className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-pan-y" style={{ touchAction: "pan-y" }}>
             <Lanyard />
           </div>
 
@@ -100,7 +100,7 @@ export default function About() {
         >
           {/* Top-right corner tag */}
           <div className="absolute top-3 right-4 font-mono text-[0.68rem] tracking-[0.2em] uppercase text-[#B7FF45]/60">
-            // TERMINAL_LOG
+            {"// TERMINAL_LOG"}
           </div>
 
           <div className="flex items-center gap-2 mb-3 font-mono text-xs text-[#B7FF45]">
