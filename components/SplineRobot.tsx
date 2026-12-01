@@ -1,95 +1,76 @@
 "use client";
 
-import React, { Component, useCallback, useEffect, useRef, type ReactNode } from "react";
-import Spline from "@splinetool/react-spline";
-import type { Application } from "@splinetool/runtime";
+import React, {
+  Component,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import dynamic from "next/dynamic";
+import {
+  PRELOADER_DONE_EVENT,
+  getDevice3DCapability,
+  isPreloaderDone,
+  type Device3DCapability,
+} from "@/lib/webgl";
 
-type SplineApp = Application & {
-  _renderer?: {
-    pipeline?: {
-      logoOverlayPass?: {
-        enabled?: boolean;
-      };
-      setWatermark?: (texture: null) => void;
-      updateRenderToScreen?: () => void;
-    };
-  };
-  data?: {
-    publish?: {
-      settings?: {
-        web?: {
-          logo?: boolean;
-        };
-      };
-    };
-  };
-  eventManager?: {
-    publish?: {
-      settings?: {
-        web?: {
-          logo?: boolean;
-        };
-      };
-    };
-  };
-};
+const LazySplineScene = dynamic(() => import("@/components/SplineScene"), {
+  ssr: false,
+  loading: () => <SplinePlaceholder status="LOADING 3D CORE..." />,
+});
 
-const SPLINE_BRANDING_SELECTOR = [
-  'a[href*="spline.design"]',
-  'a[href*="splinetool"]',
-  '[aria-label*="Spline" i]',
-  '[title*="Spline" i]',
-  '[class*="logo" i]',
-  '[id*="logo" i]',
-].join(",");
+function SplinePlaceholder({
+  status,
+  canActivate,
+  onActivate,
+}: {
+  status: string;
+  canActivate?: boolean;
+  onActivate?: () => void;
+}) {
+  return (
+    <div
+      className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none pointer-events-none"
+      data-testid="spline-fallback"
+    >
+      <div className="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+        <div className="absolute inset-0 rounded-full border border-[#B7FF45]/25" />
+        <div className="absolute inset-4 rounded-full border border-dashed border-[#B7FF45]/35" />
+        <div className="absolute inset-9 rounded-full border border-[#8CFF72]/40 bg-[#0C130F]/70 shadow-[0_0_40px_rgba(183,255,69,0.2)] flex flex-col items-center justify-center px-3">
+          <span className="font-mono text-[10px] tracking-[0.22em] text-[#B7FF45] uppercase">
+            NEURAL CORE
+          </span>
+          <span className="mt-1 font-mono text-[11px] text-[#AAB6AA] tracking-wider">
+            {status}
+          </span>
+        </div>
+      </div>
 
-const TRANSPARENT_BACKGROUND = "rgba(0, 0, 0, 0)";
-
-const hideSplineBranding = (root: ParentNode) => {
-  root.querySelectorAll<HTMLElement>(SPLINE_BRANDING_SELECTOR).forEach((el) => {
-    el.style.setProperty("display", "none", "important");
-    el.style.setProperty("opacity", "0", "important");
-    el.style.setProperty("visibility", "hidden", "important");
-    el.style.setProperty("pointer-events", "none", "important");
-  });
-
-  root.querySelectorAll<HTMLElement>("*").forEach((el) => {
-    if (el.shadowRoot) {
-      hideSplineBranding(el.shadowRoot);
-    }
-  });
-};
-
-const disableRuntimeLogo = (spline: SplineApp) => {
-  const webSettings = [
-    spline.data?.publish?.settings?.web,
-    spline.eventManager?.publish?.settings?.web,
-  ];
-
-  webSettings.forEach((settings) => {
-    if (settings) {
-      settings.logo = false;
-    }
-  });
-
-  spline._renderer?.pipeline?.setWatermark?.(null);
-
-  if (spline._renderer?.pipeline?.logoOverlayPass) {
-    spline._renderer.pipeline.logoOverlayPass.enabled = false;
-  }
-
-  spline._renderer?.pipeline?.updateRenderToScreen?.();
-};
+      {canActivate && onActivate ? (
+        <button
+          type="button"
+          onClick={onActivate}
+          className="mt-4 h-9 pointer-events-auto px-4 py-2 border border-[#B7FF45]/50 bg-[#0C130F]/90 text-[#B7FF45] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#B7FF45] hover:text-[#050806] transition-colors"
+        >
+          ACTIVATE 3D SCENE
+        </button>
+      ) : (
+        <div className="mt-4 h-9" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  fallback: ReactNode;
 }
 
 interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-/** Error boundary to gracefully catch any network or CDN fetch errors from Spline */
 class SplineErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -106,114 +87,71 @@ class SplineErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
 
   render() {
     if (this.state.hasError) {
-      // Graceful fallback: render null so companion aura glow remains visible without breaking page
-      return null;
+      return this.props.fallback;
     }
     return this.props.children;
   }
 }
 
-function SplineSceneContent() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const splineRef = useRef<SplineApp | null>(null);
-
-  const makeSceneTransparent = useCallback(() => {
-    if (containerRef.current) {
-      containerRef.current
-        .querySelectorAll<HTMLElement>("canvas, div")
-        .forEach((el) => {
-          el.style.background = "transparent";
-          el.style.backgroundColor = "transparent";
-        });
-    }
-
-    if (splineRef.current) {
-      disableRuntimeLogo(splineRef.current);
-      splineRef.current.setBackgroundColor(TRANSPARENT_BACKGROUND);
-    }
-  }, []);
-
-  const cleanSplineChrome = useCallback(() => {
-    if (containerRef.current) {
-      hideSplineBranding(containerRef.current);
-    }
-    makeSceneTransparent();
-  }, [makeSceneTransparent]);
-
-  useEffect(() => {
-    cleanSplineChrome();
-
-    const timers = [
-      window.setTimeout(cleanSplineChrome, 120),
-      window.setTimeout(cleanSplineChrome, 450),
-      window.setTimeout(cleanSplineChrome, 1200),
-      window.setTimeout(cleanSplineChrome, 2500),
-    ];
-
-    const domObserver = new MutationObserver(cleanSplineChrome);
-    if (containerRef.current) {
-      domObserver.observe(containerRef.current, {
-        childList: true,
-        subtree: true,
-      });
-    }
-
-    const themeObserver = new MutationObserver(makeSceneTransparent);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      domObserver.disconnect();
-      themeObserver.disconnect();
-    };
-  }, [makeSceneTransparent, cleanSplineChrome]);
-
-  const handleLoad = (spline: Application) => {
-    splineRef.current = spline as SplineApp;
-    cleanSplineChrome();
-  };
-
-  return (
-    <div ref={containerRef} className="w-full h-full relative overflow-hidden spline-wrapper">
-      <style>{`
-        .spline-wrapper {
-          background: transparent !important;
-        }
-
-        .spline-wrapper > div,
-        .spline-wrapper canvas {
-          background: transparent !important;
-          background-color: transparent !important;
-        }
-
-        .spline-wrapper a,
-        .spline-wrapper [class*="logo"],
-        .spline-wrapper [id*="logo"],
-        .spline-wrapper [aria-label*="Spline"],
-        .spline-wrapper [title*="Spline"] {
-          display: none !important;
-          opacity: 0 !important;
-          visibility: hidden !important;
-          pointer-events: none !important;
-        }
-      `}</style>
-      <Spline
-        scene="https://prod.spline.design/s-pLOanXXtuywush/scene.splinecode"
-        className="w-full h-full"
-        style={{ background: "transparent" }}
-        onLoad={handleLoad}
-      />
-    </div>
-  );
-}
+const subscribeNoop = () => () => {};
 
 export default function SplineRobot() {
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+  const [readyAfterPreloader, setReadyAfterPreloader] = useState(false);
+  const [userForced3D, setUserForced3D] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const capability: Device3DCapability | null = isClient
+    ? getDevice3DCapability()
+    : null;
+
+  useEffect(() => {
+    if (isPreloaderDone()) {
+      const id = window.setTimeout(() => setReadyAfterPreloader(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const onPreloaderDone = () => setReadyAfterPreloader(true);
+    window.addEventListener(PRELOADER_DONE_EVENT, onPreloaderDone, { once: true });
+
+    const safety = window.setTimeout(() => setReadyAfterPreloader(true), 2500);
+
+    return () => {
+      window.removeEventListener(PRELOADER_DONE_EVENT, onPreloaderDone);
+      window.clearTimeout(safety);
+    };
+  }, []);
+
+  if (!readyAfterPreloader || !capability) {
+    return <SplinePlaceholder status="STANDBY // SYNCING" />;
+  }
+
+  if (failed || !capability.webgl) {
+    return (
+      <SplinePlaceholder
+        status={capability.webgl ? "OFFLINE FALLBACK" : "WEBGL UNAVAILABLE"}
+      />
+    );
+  }
+
+  const shouldRender3D = capability.canAutoLoadSpline || userForced3D;
+  if (!shouldRender3D) {
+    return (
+      <SplinePlaceholder
+        status={capability.reducedMotion ? "REDUCED MOTION" : "MOBILE ECO MODE"}
+        canActivate={capability.webgl && !capability.reducedMotion}
+        onActivate={() => setUserForced3D(true)}
+      />
+    );
+  }
+
   return (
-    <SplineErrorBoundary>
-      <SplineSceneContent />
+    <SplineErrorBoundary fallback={<SplinePlaceholder status="OFFLINE FALLBACK" />}>
+      <LazySplineScene onFailure={() => setFailed(true)} />
     </SplineErrorBoundary>
   );
 }

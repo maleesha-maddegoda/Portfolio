@@ -12,35 +12,45 @@ interface Node {
 const LINK_DISTANCE = 150;
 
 /**
- * v2 hero background: a field of drifting nodes joined by faint lines
- * (neural-network look). Fills its positioned parent.
+ * Hero background: drifting nodes joined by faint lines (neural-network look).
+ * Automatically pauses RAF when scrolled out of view or when tab is hidden.
  */
 export default function NetworkBackground({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas?.getContext("2d") ?? null;
+    } catch {
+      ctx = null;
+    }
     if (!canvas || !ctx) return;
 
-    // Alien Tech spacecraft neural field: luminous green
     const rgb = "183, 255, 69";
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let width = 0;
     let height = 0;
     let nodes: Node[] = [];
     let raf = 0;
+    let isVisible = true;
+    let isPageVisible = document.visibilityState !== "hidden";
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.offsetWidth;
       height = canvas.offsetHeight;
+      if (width <= 0 || height <= 0) return;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(70, Math.floor(width / 18));
+      const maxNodes = width < 768 ? 28 : 55;
+      const count = Math.min(maxNodes, Math.floor(width / 22));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -49,21 +59,27 @@ export default function NetworkBackground({ className = "" }: { className?: stri
       }));
     };
 
-    const draw = () => {
+    const drawFrame = (advance: boolean) => {
+      if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
 
-      for (const n of nodes) {
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > width) n.vx *= -1;
-        if (n.y < 0 || n.y > height) n.vy *= -1;
+      if (advance) {
+        for (const n of nodes) {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+        }
       }
 
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i];
           const b = nodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (Math.abs(dx) > LINK_DISTANCE || Math.abs(dy) > LINK_DISTANCE) continue;
+          const d = Math.hypot(dx, dy);
           if (d < LINK_DISTANCE) {
             ctx.strokeStyle = `rgba(${rgb},${0.35 * (1 - d / LINK_DISTANCE)})`;
             ctx.beginPath();
@@ -80,16 +96,53 @@ export default function NetworkBackground({ className = "" }: { className?: stri
         ctx.arc(n.x, n.y, 2, 0, Math.PI * 2);
         ctx.fill();
       }
+    };
 
-      if (!reduceMotion) raf = requestAnimationFrame(draw);
+    const tick = () => {
+      raf = 0;
+      if (!isVisible || !isPageVisible || reduceMotion) return;
+      drawFrame(true);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const syncLoop = () => {
+      if (reduceMotion) return;
+      if (isVisible && isPageVisible && !raf) {
+        raf = requestAnimationFrame(tick);
+      } else if ((!isVisible || !isPageVisible) && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     };
 
     resize();
-    draw();
+    drawFrame(false);
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          syncLoop();
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(canvas);
+    }
+
+    const onVisibilityChange = () => {
+      isPageVisible = document.visibilityState !== "hidden";
+      syncLoop();
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("resize", resize);
+    syncLoop();
 
     return () => {
       cancelAnimationFrame(raf);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
     };
   }, []);

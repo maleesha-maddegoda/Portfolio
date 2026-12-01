@@ -35,60 +35,22 @@ export const heroStats = [
   { value: "LK", label: "Based in Sri Lanka" },
 ];
 
-import { IconType } from "react-icons";
-import {
-  SiPython,
-  SiJavascript,
-  SiTypescript,
-  SiMysql,
-  SiPandas,
-  SiNumpy,
-  SiScikitlearn,
-  SiJupyter,
-  SiReact,
-  SiNextdotjs,
-  SiNodedotjs,
-  SiExpress,
-  SiMongodb,
-  SiPostgresql,
-  SiDocker,
-  SiFigma,
-  SiGit,
-  SiPostman,
-  SiTailwindcss,
-  SiHtml5,
-  SiCss,
-  SiFlask,
-  SiFastapi,
-  SiPytorch,
-  SiTensorflow,
-  SiOpencv,
-  SiLinux,
-  SiVercel,
-  SiGithub,
-  SiCplusplus,
-  SiHuggingface,
-  SiLangchain,
-  SiSupabase,
-  SiRedis,
-} from "react-icons/si";
-import { FaJava, FaDatabase } from "react-icons/fa";
-import { VscVscode } from "react-icons/vsc";
-
 // ─── SKILLS ────────────────────────────────────────────────
+export interface SkillItem {
+  name: string;
+  iconKey?: string;
+  iconUrl?: string;
+  brandColor: string;
+  darkBrandColor?: string;
+  bgColor: string;
+  hoverGlow: string;
+}
+
 export interface SkillCategory {
   category: string;
   color: string;
   icon: string;
-  items: {
-    name: string;
-    Icon?: IconType;
-    iconUrl?: string;
-    brandColor: string;
-    darkBrandColor?: string;
-    bgColor: string;
-    hoverGlow: string;
-  }[];
+  items: SkillItem[];
 }
 
 export const skills: SkillCategory[] = [
@@ -97,14 +59,14 @@ export const skills: SkillCategory[] = [
     color: "bg-blue-50 border-blue-200",
     icon: "💻",
     items: [
-      { name: "Python", Icon: SiPython, brandColor: "#3776AB", darkBrandColor: "#5aa7e8", bgColor: "rgba(55, 118, 171, 0.12)", hoverGlow: "rgba(55, 118, 171, 0.35)" },
-      { name: "TypeScript", Icon: SiTypescript, brandColor: "#3178C6", darkBrandColor: "#5b9ee8", bgColor: "rgba(49, 120, 198, 0.12)", hoverGlow: "rgba(49, 120, 198, 0.35)" },
-      { name: "JavaScript", Icon: SiJavascript, brandColor: "#F7DF1E", darkBrandColor: "#f7e54f", bgColor: "rgba(247, 223, 30, 0.12)", hoverGlow: "rgba(247, 223, 30, 0.35)" },
-      { name: "Java", Icon: FaJava, brandColor: "#ED8B00", darkBrandColor: "#f5a73b", bgColor: "rgba(237, 139, 0, 0.12)", hoverGlow: "rgba(237, 139, 0, 0.35)" },
-      { name: "C++", Icon: SiCplusplus, brandColor: "#00599C", darkBrandColor: "#3d96db", bgColor: "rgba(0, 89, 156, 0.12)", hoverGlow: "rgba(0, 89, 156, 0.35)" },
-      { name: "SQL", Icon: FaDatabase, brandColor: "#336791", darkBrandColor: "#5d99cc", bgColor: "rgba(51, 103, 145, 0.12)", hoverGlow: "rgba(51, 103, 145, 0.35)" },
-      { name: "HTML5", Icon: SiHtml5, brandColor: "#E34F26", darkBrandColor: "#fa734d", bgColor: "rgba(227, 79, 38, 0.12)", hoverGlow: "rgba(227, 79, 38, 0.35)" },
-      { name: "CSS3", Icon: SiCss, brandColor: "#1572B6", darkBrandColor: "#429adb", bgColor: "rgba(21, 114, 182, 0.12)", hoverGlow: "rgba(21, 114, 182, 0.35)" },
+      { name: "Python", iconKey: "python", brandColor: "#3776AB", darkBrandColor: "#5aa7e8", bgColor: "rgba(55, 118, 171, 0.12)", hoverGlow: "rgba(55, 118, 171, 0.35)" },
+      { name: "TypeScript", iconKey: "typescript", brandColor: "#3178C6", darkBrandColor: "#5b9ee8", bgColor: "rgba(49, 120, 198, 0.12)", hoverGlow: "rgba(49, 120, 198, 0.35)" },
+      { name: "JavaScript", iconKey: "javascript", brandColor: "#F7DF1E", darkBrandColor: "#f7e54f", bgColor: "rgba(247, 223, 30, 0.12)", hoverGlow: "rgba(247, 223, 30, 0.35)" },
+      { name: "Java", iconKey: "java", brandColor: "#ED8B00", darkBrandColor: "#f5a73b", bgColor: "rgba(237, 139, 0, 0.12)", hoverGlow: "rgba(237, 139, 0, 0.35)" },
+      { name: "C++", iconKey: "cpp", brandColor: "#00599C", darkBrandColor: "#3d96db", bgColor: "rgba(0, 89, 156, 0.12)", hoverGlow: "rgba(0, 89, 156, 0.35)" },
+      { name: "SQL", iconKey: "sql", brandColor: "#336791", darkBrandColor: "#5d99cc", bgColor: "rgba(51, 103, 145, 0.12)", hoverGlow: "rgba(51, 103, 145, 0.35)" },
+      { name: "HTML5", iconKey: "html5", brandColor: "#E34F26", darkBrandColor: "#fa734d", bgColor: "rgba(227, 79, 38, 0.12)", hoverGlow: "rgba(227, 79, 38, 0.35)" },
+      { name: "CSS3", iconKey: "css3", brandColor: "#1572B6", darkBrandColor: "#429adb", bgColor: "rgba(21, 114, 182, 0.12)", hoverGlow: "rgba(21, 114, 182, 0.35)" },
     ],
   },
   {
@@ -112,16 +74,16 @@ export const skills: SkillCategory[] = [
     color: "bg-purple-50 border-purple-200",
     icon: "🧠",
     items: [
-      { name: "PyTorch", Icon: SiPytorch, brandColor: "#EE4C2C", darkBrandColor: "#f76e52", bgColor: "rgba(238, 76, 44, 0.12)", hoverGlow: "rgba(238, 76, 44, 0.35)" },
-      { name: "TensorFlow", Icon: SiTensorflow, brandColor: "#FF6F00", darkBrandColor: "#ff9033", bgColor: "rgba(255, 111, 0, 0.12)", hoverGlow: "rgba(255, 111, 0, 0.35)" },
-      { name: "OpenCV", Icon: SiOpencv, brandColor: "#5C3EE8", darkBrandColor: "#846cf0", bgColor: "rgba(92, 62, 232, 0.12)", hoverGlow: "rgba(92, 62, 232, 0.35)" },
-      { name: "YOLOv8", Icon: SiOpencv, brandColor: "#00FFFF", darkBrandColor: "#55ffff", bgColor: "rgba(0, 255, 255, 0.12)", hoverGlow: "rgba(0, 255, 255, 0.35)" },
-      { name: "Scikit-Learn", Icon: SiScikitlearn, brandColor: "#F7931E", darkBrandColor: "#f9aa4f", bgColor: "rgba(247, 147, 30, 0.12)", hoverGlow: "rgba(247, 147, 30, 0.35)" },
-      { name: "Hugging Face", Icon: SiHuggingface, brandColor: "#FFD21E", darkBrandColor: "#ffe169", bgColor: "rgba(255, 210, 30, 0.12)", hoverGlow: "rgba(255, 210, 30, 0.35)" },
-      { name: "LangChain", Icon: SiLangchain, brandColor: "#1C3C3C", darkBrandColor: "#489999", bgColor: "rgba(28, 60, 60, 0.15)", hoverGlow: "rgba(72, 153, 153, 0.40)" },
-      { name: "Pandas", Icon: SiPandas, brandColor: "#150458", darkBrandColor: "#7c6bb5", bgColor: "rgba(21, 4, 88, 0.15)", hoverGlow: "rgba(124, 107, 181, 0.40)" },
-      { name: "NumPy", Icon: SiNumpy, brandColor: "#013243", darkBrandColor: "#4eaec9", bgColor: "rgba(1, 50, 67, 0.15)", hoverGlow: "rgba(78, 174, 201, 0.40)" },
-      { name: "Jupyter", Icon: SiJupyter, brandColor: "#F37626", darkBrandColor: "#f59658", bgColor: "rgba(243, 118, 38, 0.12)", hoverGlow: "rgba(243, 118, 38, 0.35)" },
+      { name: "PyTorch", iconKey: "pytorch", brandColor: "#EE4C2C", darkBrandColor: "#f76e52", bgColor: "rgba(238, 76, 44, 0.12)", hoverGlow: "rgba(238, 76, 44, 0.35)" },
+      { name: "TensorFlow", iconKey: "tensorflow", brandColor: "#FF6F00", darkBrandColor: "#ff9033", bgColor: "rgba(255, 111, 0, 0.12)", hoverGlow: "rgba(255, 111, 0, 0.35)" },
+      { name: "OpenCV", iconKey: "opencv", brandColor: "#5C3EE8", darkBrandColor: "#846cf0", bgColor: "rgba(92, 62, 232, 0.12)", hoverGlow: "rgba(92, 62, 232, 0.35)" },
+      { name: "YOLOv8", iconKey: "yolov8", brandColor: "#00FFFF", darkBrandColor: "#55ffff", bgColor: "rgba(0, 255, 255, 0.12)", hoverGlow: "rgba(0, 255, 255, 0.35)" },
+      { name: "Scikit-Learn", iconKey: "scikit-learn", brandColor: "#F7931E", darkBrandColor: "#f9aa4f", bgColor: "rgba(247, 147, 30, 0.12)", hoverGlow: "rgba(247, 147, 30, 0.35)" },
+      { name: "Hugging Face", iconKey: "huggingface", brandColor: "#FFD21E", darkBrandColor: "#ffe169", bgColor: "rgba(255, 210, 30, 0.12)", hoverGlow: "rgba(255, 210, 30, 0.35)" },
+      { name: "LangChain", iconKey: "langchain", brandColor: "#1C3C3C", darkBrandColor: "#489999", bgColor: "rgba(28, 60, 60, 0.15)", hoverGlow: "rgba(72, 153, 153, 0.40)" },
+      { name: "Pandas", iconKey: "pandas", brandColor: "#150458", darkBrandColor: "#7c6bb5", bgColor: "rgba(21, 4, 88, 0.15)", hoverGlow: "rgba(124, 107, 181, 0.40)" },
+      { name: "NumPy", iconKey: "numpy", brandColor: "#013243", darkBrandColor: "#4eaec9", bgColor: "rgba(1, 50, 67, 0.15)", hoverGlow: "rgba(78, 174, 201, 0.40)" },
+      { name: "Jupyter", iconKey: "jupyter", brandColor: "#F37626", darkBrandColor: "#f59658", bgColor: "rgba(243, 118, 38, 0.12)", hoverGlow: "rgba(243, 118, 38, 0.35)" },
     ],
   },
   {
@@ -129,13 +91,13 @@ export const skills: SkillCategory[] = [
     color: "bg-emerald-50 border-emerald-200",
     icon: "🌐",
     items: [
-      { name: "React", Icon: SiReact, brandColor: "#61DAFB", bgColor: "rgba(97, 218, 251, 0.12)", hoverGlow: "rgba(97, 218, 251, 0.35)" },
-      { name: "Next.js", Icon: SiNextdotjs, brandColor: "#000000", darkBrandColor: "#ffffff", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
-      { name: "FastAPI", Icon: SiFastapi, brandColor: "#009688", darkBrandColor: "#33ab9f", bgColor: "rgba(0, 150, 136, 0.12)", hoverGlow: "rgba(0, 150, 136, 0.35)" },
-      { name: "Node.js", Icon: SiNodedotjs, brandColor: "#339933", darkBrandColor: "#57b857", bgColor: "rgba(51, 153, 51, 0.12)", hoverGlow: "rgba(51, 153, 51, 0.35)" },
-      { name: "Express", Icon: SiExpress, brandColor: "#000000", darkBrandColor: "#cccccc", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(200, 200, 200, 0.35)" },
-      { name: "Flask", Icon: SiFlask, brandColor: "#000000", darkBrandColor: "#e0e0e0", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(224, 224, 224, 0.35)" },
-      { name: "Tailwind CSS", Icon: SiTailwindcss, brandColor: "#06B6D4", bgColor: "rgba(6, 182, 212, 0.12)", hoverGlow: "rgba(6, 182, 212, 0.35)" },
+      { name: "React", iconKey: "react", brandColor: "#61DAFB", bgColor: "rgba(97, 218, 251, 0.12)", hoverGlow: "rgba(97, 218, 251, 0.35)" },
+      { name: "Next.js", iconKey: "nextjs", brandColor: "#000000", darkBrandColor: "#ffffff", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
+      { name: "FastAPI", iconKey: "fastapi", brandColor: "#009688", darkBrandColor: "#33ab9f", bgColor: "rgba(0, 150, 136, 0.12)", hoverGlow: "rgba(0, 150, 136, 0.35)" },
+      { name: "Node.js", iconKey: "nodejs", brandColor: "#339933", darkBrandColor: "#57b857", bgColor: "rgba(51, 153, 51, 0.12)", hoverGlow: "rgba(51, 153, 51, 0.35)" },
+      { name: "Express", iconKey: "express", brandColor: "#000000", darkBrandColor: "#cccccc", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(200, 200, 200, 0.35)" },
+      { name: "Flask", iconKey: "flask", brandColor: "#000000", darkBrandColor: "#e0e0e0", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(224, 224, 224, 0.35)" },
+      { name: "Tailwind CSS", iconKey: "tailwindcss", brandColor: "#06B6D4", bgColor: "rgba(6, 182, 212, 0.12)", hoverGlow: "rgba(6, 182, 212, 0.35)" },
     ],
   },
   {
@@ -143,12 +105,12 @@ export const skills: SkillCategory[] = [
     color: "bg-amber-50 border-amber-200",
     icon: "🗄️",
     items: [
-      { name: "PostgreSQL", Icon: SiPostgresql, brandColor: "#4169E1", darkBrandColor: "#6b8df2", bgColor: "rgba(65, 105, 225, 0.12)", hoverGlow: "rgba(65, 105, 225, 0.35)" },
-      { name: "MySQL", Icon: SiMysql, brandColor: "#4479A1", darkBrandColor: "#6ea0c7", bgColor: "rgba(68, 121, 161, 0.12)", hoverGlow: "rgba(68, 121, 161, 0.35)" },
-      { name: "MongoDB", Icon: SiMongodb, brandColor: "#47A248", darkBrandColor: "#68be69", bgColor: "rgba(71, 162, 72, 0.12)", hoverGlow: "rgba(71, 162, 72, 0.35)" },
-      { name: "Supabase", Icon: SiSupabase, brandColor: "#3ECF8E", darkBrandColor: "#5ef3ab", bgColor: "rgba(62, 207, 142, 0.12)", hoverGlow: "rgba(62, 207, 142, 0.35)" },
-      { name: "Redis", Icon: SiRedis, brandColor: "#DC382D", darkBrandColor: "#f35b52", bgColor: "rgba(220, 56, 45, 0.12)", hoverGlow: "rgba(220, 56, 45, 0.35)" },
-      { name: "SQLite", Icon: FaDatabase, brandColor: "#003B57", darkBrandColor: "#4590b5", bgColor: "rgba(0, 59, 87, 0.12)", hoverGlow: "rgba(69, 144, 181, 0.35)" },
+      { name: "PostgreSQL", iconKey: "postgresql", brandColor: "#4169E1", darkBrandColor: "#6b8df2", bgColor: "rgba(65, 105, 225, 0.12)", hoverGlow: "rgba(65, 105, 225, 0.35)" },
+      { name: "MySQL", iconKey: "mysql", brandColor: "#4479A1", darkBrandColor: "#6ea0c7", bgColor: "rgba(68, 121, 161, 0.12)", hoverGlow: "rgba(68, 121, 161, 0.35)" },
+      { name: "MongoDB", iconKey: "mongodb", brandColor: "#47A248", darkBrandColor: "#68be69", bgColor: "rgba(71, 162, 72, 0.12)", hoverGlow: "rgba(71, 162, 72, 0.35)" },
+      { name: "Supabase", iconKey: "supabase", brandColor: "#3ECF8E", darkBrandColor: "#5ef3ab", bgColor: "rgba(62, 207, 142, 0.12)", hoverGlow: "rgba(62, 207, 142, 0.35)" },
+      { name: "Redis", iconKey: "redis", brandColor: "#DC382D", darkBrandColor: "#f35b52", bgColor: "rgba(220, 56, 45, 0.12)", hoverGlow: "rgba(220, 56, 45, 0.35)" },
+      { name: "SQLite", iconKey: "sqlite", brandColor: "#003B57", darkBrandColor: "#4590b5", bgColor: "rgba(0, 59, 87, 0.12)", hoverGlow: "rgba(69, 144, 181, 0.35)" },
     ],
   },
   {
@@ -156,13 +118,13 @@ export const skills: SkillCategory[] = [
     color: "bg-indigo-50 border-indigo-200",
     icon: "🛠️",
     items: [
-      { name: "Docker", Icon: SiDocker, brandColor: "#2496ED", darkBrandColor: "#57aef2", bgColor: "rgba(36, 150, 237, 0.12)", hoverGlow: "rgba(36, 150, 237, 0.35)" },
-      { name: "Git", Icon: SiGit, brandColor: "#F05032", darkBrandColor: "#f3725b", bgColor: "rgba(240, 80, 50, 0.12)", hoverGlow: "rgba(240, 80, 50, 0.35)" },
-      { name: "GitHub", Icon: SiGithub, brandColor: "#181717", darkBrandColor: "#e6edf3", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
-      { name: "Linux", Icon: SiLinux, brandColor: "#FCC624", darkBrandColor: "#fcd45c", bgColor: "rgba(252, 198, 36, 0.12)", hoverGlow: "rgba(252, 198, 36, 0.35)" },
-      { name: "Postman", Icon: SiPostman, brandColor: "#FF6C37", darkBrandColor: "#ff8c61", bgColor: "rgba(255, 108, 55, 0.12)", hoverGlow: "rgba(255, 108, 55, 0.35)" },
-      { name: "VS Code", Icon: VscVscode, brandColor: "#007ACC", darkBrandColor: "#3ea2e6", bgColor: "rgba(0, 122, 204, 0.12)", hoverGlow: "rgba(0, 122, 204, 0.35)" },
-      { name: "Vercel", Icon: SiVercel, brandColor: "#000000", darkBrandColor: "#ffffff", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
+      { name: "Docker", iconKey: "docker", brandColor: "#2496ED", darkBrandColor: "#57aef2", bgColor: "rgba(36, 150, 237, 0.12)", hoverGlow: "rgba(36, 150, 237, 0.35)" },
+      { name: "Git", iconKey: "git", brandColor: "#F05032", darkBrandColor: "#f3725b", bgColor: "rgba(240, 80, 50, 0.12)", hoverGlow: "rgba(240, 80, 50, 0.35)" },
+      { name: "GitHub", iconKey: "github", brandColor: "#181717", darkBrandColor: "#e6edf3", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
+      { name: "Linux", iconKey: "linux", brandColor: "#FCC624", darkBrandColor: "#fcd45c", bgColor: "rgba(252, 198, 36, 0.12)", hoverGlow: "rgba(252, 198, 36, 0.35)" },
+      { name: "Postman", iconKey: "postman", brandColor: "#FF6C37", darkBrandColor: "#ff8c61", bgColor: "rgba(255, 108, 55, 0.12)", hoverGlow: "rgba(255, 108, 55, 0.35)" },
+      { name: "VS Code", iconKey: "vscode", brandColor: "#007ACC", darkBrandColor: "#3ea2e6", bgColor: "rgba(0, 122, 204, 0.12)", hoverGlow: "rgba(0, 122, 204, 0.35)" },
+      { name: "Vercel", iconKey: "vercel", brandColor: "#000000", darkBrandColor: "#ffffff", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
     ],
   },
   {
@@ -170,7 +132,7 @@ export const skills: SkillCategory[] = [
     color: "bg-rose-50 border-rose-200",
     icon: "🖌️",
     items: [
-      { name: "Figma", Icon: SiFigma, brandColor: "#A259FF", darkBrandColor: "#b87dff", bgColor: "rgba(162, 89, 255, 0.12)", hoverGlow: "rgba(162, 89, 255, 0.35)" },
+      { name: "Figma", iconKey: "figma", brandColor: "#A259FF", darkBrandColor: "#b87dff", bgColor: "rgba(162, 89, 255, 0.12)", hoverGlow: "rgba(162, 89, 255, 0.35)" },
       { name: "Canva", iconUrl: "/canva.svg", brandColor: "#00C4CC", darkBrandColor: "#3dd4db", bgColor: "rgba(0, 196, 204, 0.12)", hoverGlow: "rgba(0, 196, 204, 0.35)" },
     ],
   },

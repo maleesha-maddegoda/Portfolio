@@ -2,17 +2,18 @@ import type { NextConfig } from "next";
 
 const ContentSecurityPolicy = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://va.vercel-scripts.com https://unpkg.com;
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
-  img-src 'self' blob: data: https:;
-  font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net;
-  connect-src 'self' https: blob: data: wss:;
+  script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://va.vercel-scripts.com;
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' blob: data: https://prod.spline.design https://*.spline.design https://avatars.githubusercontent.com;
+  media-src 'self' blob: data:;
+  font-src 'self' data:;
+  connect-src 'self' https://prod.spline.design https://*.spline.design https://unpkg.com https://api.github.com https://vitals.vercel-insights.com https://va.vercel-scripts.com blob: data: wss:;
   worker-src 'self' blob: data:;
   child-src 'self' blob:;
   frame-src 'self';
   object-src 'none';
   base-uri 'self';
-  form-action 'self' https://api.web3forms.com;
+  form-action 'self';
   frame-ancestors 'none';
 `
   .replace(/\s{2,}/g, " ")
@@ -52,6 +53,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
     return [
       {

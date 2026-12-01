@@ -7,61 +7,32 @@ import Experience from "@/components/Experience";
 import Achievements from "@/components/Achievements";
 import Certifications from "@/components/Certifications";
 import Contact from "@/components/Contact";
-import VeeBot from "@/components/VeeBot";
+import ClientVeeBot from "@/components/ClientVeeBot";
 import { SHOW_ACHIEVEMENTS } from "@/lib/sections";
-import { fetchGitHubProjects } from "@/lib/github";
 import { minorProjects } from "@/data/portfolio";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  let initialProjects = minorProjects;
-  try {
-    const live = await fetchGitHubProjects();
-    if (live && live.length > 0) {
-      initialProjects = live;
-    }
-  } catch {
-    // Keep minorProjects fallback
-  }
-
+export default function Home() {
   return (
-    <main className="bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-x-hidden relative min-h-screen transition-colors duration-300">
+    <main
+      id="main-content"
+      className="bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-x-hidden relative min-h-screen transition-colors duration-300"
+    >
       <div className="relative z-10">
         <Nav />
         <section id="home">
           <Hero />
         </section>
-        <section id="about">
-          <About />
-        </section>
-        <section id="projects">
-          <Projects initialProjects={initialProjects} />
-        </section>
-        <section id="skills">
-          <Toolkit />
-        </section>
-        <section id="experience">
-          <Experience />
-        </section>
-        {/* Achievements — appears once data/portfolio.ts has at least one entry */}
-        {SHOW_ACHIEVEMENTS && (
-          <section id="achievements">
-            <Achievements />
-          </section>
-        )}
-
-        <section id="certifications">
-          <Certifications />
-        </section>
-
-        <section id="contact">
-          <Contact />
-        </section>
+        <About />
+        <Projects initialProjects={minorProjects} />
+        <Toolkit />
+        <Experience />
+        {SHOW_ACHIEVEMENTS && <Achievements />}
+        <Certifications />
+        <Contact />
       </div>
 
-      {/* Vee, the interactive portfolio guide (bottom-right) */}
-      <VeeBot />
+      {/* MAVIX, the interactive portfolio guide (bottom-right) */}
+      <ClientVeeBot />
     </main>
   );
 }

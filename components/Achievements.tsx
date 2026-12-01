@@ -1,21 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { achievements, type Achievement } from "@/data/portfolio";
 import SectionHeader from "@/components/SectionHeader";
 
 /** Full-screen certificate viewer: closes on Esc, close button, or click outside */
-function CertificateViewer({ item, onClose }: { item: Achievement; onClose: () => void }) {
+function CertificateViewer({
+  item,
+  onClose,
+}: {
+  item: Achievement;
+  onClose: () => void;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    closeBtnRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
+
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      prevFocus?.focus?.();
     };
   }, [onClose]);
 
@@ -28,12 +47,15 @@ function CertificateViewer({ item, onClose }: { item: Achievement; onClose: () =
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
       onClick={onClose}
     >
       <button
+        ref={closeBtnRef}
+        type="button"
         onClick={onClose}
         aria-label="Close certificate"
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 flex items-center justify-center border border-[#B7FF45] bg-[#0C130F] text-[#B7FF45] font-mono text-lg hover:bg-[#B7FF45] hover:text-[#050806] transition-colors"
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 flex items-center justify-center border border-[#B7FF45] bg-[#0C130F] text-[#B7FF45] font-mono text-lg hover:bg-[#B7FF45] hover:text-[#050806] transition-colors"
       >
         ✕
       </button>
@@ -44,11 +66,17 @@ function CertificateViewer({ item, onClose }: { item: Achievement; onClose: () =
         exit={{ scale: 0.96, y: 10 }}
         onClick={(e) => e.stopPropagation()}
       >
-        <img
-          src={item.certificate}
-          alt={`${item.title} certificate`}
-          className="w-full max-h-[80vh] object-contain bg-[#0C130F] border border-[rgba(183,255,69,0.3)] shadow-[0_0_40px_rgba(183,255,69,0.2)]"
-        />
+        {item.certificate && (
+          <div className="relative w-full h-[72vh] max-h-[80vh] bg-[#0C130F] border border-[rgba(183,255,69,0.3)] shadow-[0_0_40px_rgba(183,255,69,0.2)]">
+            <Image
+              src={item.certificate}
+              alt={`${item.title} certificate`}
+              fill
+              sizes="(max-width: 1024px) 92vw, 960px"
+              className="object-contain p-2"
+            />
+          </div>
+        )}
         <figcaption className="mt-3 font-mono text-xs text-[#AAB6AA] text-center">
           {[item.title, item.organizer, item.date].filter(Boolean).join(" · ")}
         </figcaption>
@@ -77,17 +105,15 @@ export default function Achievements() {
             transition={{ duration: 0.55, ease: "easeOut", delay: i * 0.1 }}
             className="group flex flex-col p-6 sm:p-7 border border-[rgba(183,255,69,0.2)] bg-[#0C130F] transition-all duration-300 hover:border-[#B7FF45] hover:shadow-[0_0_28px_rgba(183,255,69,0.22)] hover:-translate-y-1 relative"
           >
-            {/* Top corner tick */}
             <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]/50 group-hover:border-[#B7FF45]" />
             <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]/50 group-hover:border-[#B7FF45]" />
 
-            {/* 1. TOPIC ON TOP: Result + Date + Title + Organizer */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="px-3 py-1 bg-[#101812] border border-[#B7FF45]/40 text-[#B7FF45] font-mono text-xs font-bold uppercase tracking-wider">
                 {item.result}
               </span>
               {item.date && (
-                <span className="font-mono text-xs text-[#778379]">{item.date}</span>
+                <span className="font-mono text-xs text-[#8D9A8F]">{item.date}</span>
               )}
             </div>
 
@@ -100,41 +126,45 @@ export default function Achievements() {
               {item.team && <span className="text-[#AAB6AA]"> · Team: {item.team}</span>}
             </p>
 
-            {/* 2. CERTIFICATE IMAGE: Large & clearly visible on initial load */}
             {item.certificate && (
-              <div
+              <button
+                type="button"
                 onClick={() => setViewing(item)}
-                className="mt-5 w-full h-60 sm:h-64 md:h-72 border border-[rgba(183,255,69,0.25)] bg-[#050806] p-2 flex items-center justify-center overflow-hidden cursor-pointer group/cert relative shadow-[inset_0_0_24px_rgba(0,0,0,0.85)] hover:border-[#B7FF45] transition-all duration-300"
-                title={`Click to enlarge ${item.title} certificate`}
+                aria-label={`Enlarge ${item.title} certificate`}
+                className="mt-5 w-full h-60 sm:h-64 md:h-72 border border-[rgba(183,255,69,0.25)] bg-[#050806] p-2 flex items-center justify-center overflow-hidden cursor-pointer group/cert relative shadow-[inset_0_0_24px_rgba(0,0,0,0.85)] hover:border-[#B7FF45] transition-all duration-300 text-left"
               >
-                <img
-                  src={item.certificate}
-                  alt={`${item.title} Certificate`}
-                  className="w-full h-full object-contain group-hover/cert:scale-[1.03] transition-transform duration-300"
-                />
+                <div className="relative w-full h-full">
+                  <Image
+                    src={item.certificate}
+                    alt={`${item.title} Certificate`}
+                    fill
+                    sizes="(max-width: 768px) 92vw, (max-width: 1024px) 45vw, 360px"
+                    className="object-contain group-hover/cert:scale-[1.03] transition-transform duration-300"
+                  />
+                </div>
 
-                {/* Sci-fi HUD corner accents */}
                 <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[#B7FF45]/70" />
                 <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[#B7FF45]/70" />
                 <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[#B7FF45]/70" />
                 <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[#B7FF45]/70" />
 
-                {/* Hover hint badge */}
-                <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#050806]/90 border border-[#B7FF45] text-[#B7FF45] font-mono text-[10px] tracking-wider uppercase opacity-0 group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[0_0_12px_rgba(183,255,69,0.3)]">
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#050806]/90 border border-[#B7FF45] text-[#B7FF45] font-mono text-[10px] tracking-wider uppercase opacity-0 group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[0_0_12px_rgba(183,255,69,0.3)]"
+                >
                   <span>CLICK TO EXPAND</span>
                   <span>⤢</span>
-                </div>
-              </div>
+                </span>
+              </button>
             )}
 
-            {/* 3. DESCRIPTION: Below certificate image */}
             <p className="mt-5 text-sm leading-relaxed text-[#AAB6AA]">{item.description}</p>
 
-            {/* 4. VIEW CREDENTIALS: Below description at bottom */}
             {(Boolean(item.certificate) || (item.links?.length ?? 0) > 0) && (
               <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/5">
                 {item.certificate && (
                   <button
+                    type="button"
                     onClick={() => setViewing(item)}
                     className="inline-flex items-center gap-2 px-4 py-2 border border-[#B7FF45] bg-[#101812] text-[#B7FF45] hover:bg-[#B7FF45] hover:text-[#050806] font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-[0_0_14px_rgba(183,255,69,0.15)] hover:shadow-[0_0_22px_rgba(183,255,69,0.4)]"
                     aria-label={`View ${item.title} credentials`}

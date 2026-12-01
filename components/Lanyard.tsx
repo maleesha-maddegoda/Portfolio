@@ -1,10 +1,25 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useRef, useState, useMemo, useEffect, Suspense } from "react";
+import React, {
+  Component,
+  useRef,
+  useState,
+  useMemo,
+  useEffect,
+  useSyncExternalStore,
+  Suspense,
+  type ReactNode,
+} from "react";
+import Image from "next/image";
 import * as THREE from "three";
-import { Canvas, extend, useFrame, useThree } from "@react-three/fiber";
-import { Environment, useTexture } from "@react-three/drei";
+import {
+  Canvas,
+  extend,
+  useFrame,
+  useThree,
+  type ThreeEvent,
+} from "@react-three/fiber";
+import { Environment, Lightformer, useTexture } from "@react-three/drei";
 import {
   Physics,
   RigidBody,
@@ -14,14 +29,16 @@ import {
   type RapierRigidBody,
 } from "@react-three/rapier";
 import { MeshLineGeometry, MeshLineMaterial } from "meshline";
+import { personalInfo } from "@/data/portfolio";
+import { isWebGLSupported, prefersReducedMotion } from "@/lib/webgl";
 
 // Register custom Three.js objects with React Three Fiber
 extend({ MeshLineGeometry, MeshLineMaterial });
 
 declare module "@react-three/fiber" {
   interface ThreeElements {
-    meshLineGeometry: any;
-    meshLineMaterial: any;
+    meshLineGeometry: React.JSX.IntrinsicElements["bufferGeometry"];
+    meshLineMaterial: Record<string, unknown>;
   }
 }
 
@@ -245,8 +262,8 @@ function LanyardScene({
   const j3 = useRef<RapierRigidBody>(null!);
   const card = useRef<RapierRigidBody>(null!);
   const cardMeshRef = useRef<THREE.Group>(null!);
-  const bandRef = useRef<any>(null!);
-  const glowBandRef = useRef<any>(null!);
+  const bandRef = useRef<THREE.Mesh<MeshLineGeometry>>(null!);
+  const glowBandRef = useRef<THREE.Mesh<MeshLineGeometry>>(null!);
 
   const backCanvas = useMemo(() => {
     const c = document.createElement("canvas");
@@ -263,6 +280,14 @@ function LanyardScene({
   }, [backCanvas]);
 
   const strapTexture = useMemo(() => generateStrapTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      profileTexture.dispose();
+      backTexture.dispose();
+      strapTexture.dispose();
+    };
+  }, [profileTexture, backTexture, strapTexture]);
 
   // Top anchor positioned flush at the very top edge of canvas
   const topAnchorY = viewport.height / 2 + 0.05;
@@ -314,7 +339,7 @@ function LanyardScene({
     };
   }, [setIsDragging]);
 
-  const handlePointerDown = (e: any) => {
+  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     const isTouch = e.pointerType === "touch";
 
     pointerDownInfo.current = {
@@ -333,7 +358,7 @@ function LanyardScene({
     e.stopPropagation();
 
     try {
-      e.target?.setPointerCapture?.(e.pointerId);
+      (e.target as Element | null)?.setPointerCapture?.(e.pointerId);
     } catch {}
     try {
       gl.domElement?.setPointerCapture?.(e.pointerId);
@@ -347,16 +372,16 @@ function LanyardScene({
       prevPosition.current.set(pos.x, pos.y, pos.z);
       throwVelocity.current.set(0, 0, 0);
 
-      const hitPoint = e.point as THREE.Vector3;
+      const hitPoint = e.point;
       dragOffset.current = new THREE.Vector3().copy(hitPoint).sub(new THREE.Vector3(pos.x, pos.y, pos.z));
       isDraggingRef.current = true;
       setIsDragging(true);
     }
   };
 
-  const handlePointerUp = (e: any) => {
+  const handlePointerUp = (e: ThreeEvent<PointerEvent>) => {
     try {
-      e.target?.releasePointerCapture?.(e.pointerId);
+      (e.target as Element | null)?.releasePointerCapture?.(e.pointerId);
     } catch {}
     try {
       gl.domElement?.releasePointerCapture?.(e.pointerId);
@@ -675,64 +700,193 @@ function LanyardScene({
   );
 }
 
+/** 2D Cyber Pass Fallback when WebGL is unsupported, reduced motion is preferred, or 3D errors */
+function LanyardFallbackCard({
+  isFlipped,
+  onFlip,
+}: {
+  isFlipped: boolean;
+  onFlip: () => void;
+}) {
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center p-4 select-none">
+      <div className="w-[240px] sm:w-[260px] h-[360px] border-2 border-[#a3e635] bg-[#0C130F] shadow-[0_0_30px_rgba(163,230,53,0.2)] relative flex flex-col overflow-hidden">
+        <div className="h-3 bg-[#a3e635] w-full flex items-center justify-center">
+          <span className="font-mono text-[8px] font-bold text-[#050806] tracking-widest uppercase">
+            SLIIT // AI &amp; ML
+          </span>
+        </div>
+
+        {isFlipped ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#080D09]">
+            <span className="font-mono text-[10px] tracking-[0.25em] text-[#a3e635] uppercase mb-3">
+              IDENTIFICATION PASS
+            </span>
+            <p className="font-heading text-2xl font-black uppercase text-[#F5F8F4] leading-tight">
+              {personalInfo.name}
+            </p>
+            <div className="w-24 h-0.5 bg-[#a3e635] my-4" />
+            <p className="font-mono text-xs text-[#AAB6AA]">
+              {personalInfo.specialization}
+            </p>
+            <p className="font-mono text-[11px] text-[#8D9A8F] mt-1">
+              {personalInfo.university} · {personalInfo.location}
+            </p>
+          </div>
+        ) : (
+          <div className="relative flex-1 m-2 border border-[#a3e635]/40 bg-[#050806] overflow-hidden">
+            <Image
+              src="/profile.jpg"
+              alt={personalInfo.name}
+              fill
+              sizes="260px"
+              className="object-cover object-top"
+            />
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={onFlip}
+        className="mt-4 px-4 py-1.5 bg-[#0C130F] border border-[#a3e635] text-[#a3e635] hover:bg-[#a3e635] hover:text-[#050806] transition-all font-mono text-[0.72rem] tracking-wider uppercase flex items-center gap-2 shadow-[0_0_15px_rgba(163,230,53,0.3)] cursor-pointer rounded-sm"
+      >
+        <span>{isFlipped ? "⤾ FLIP TO PHOTO" : "⤾ FLIP TO NAME"}</span>
+      </button>
+    </div>
+  );
+}
+
+class LanyardErrorBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode; fallback: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn("3D Lanyard fallback activated:", error.message);
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
+const subscribeNoop = () => () => {};
+
 /** The Main Interactive 3D Lanyard Component */
 export default function Lanyard() {
   const [hovered, setHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [webglLost, setWebglLost] = useState(false);
+
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+  const webglReady = isClient ? isWebGLSupported() && !prefersReducedMotion() : null;
+
+  const fallbackUI = (
+    <LanyardFallbackCard
+      isFlipped={isFlipped}
+      onFlip={() => setIsFlipped((prev) => !prev)}
+    />
+  );
+
+  if (webglReady === null) {
+    return (
+      <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#a3e635] tracking-[0.2em]">
+        INITIALIZING PASS...
+      </div>
+    );
+  }
+
+  if (!webglReady || webglLost) {
+    return fallbackUI;
+  }
 
   return (
-    <div
-      className="w-full h-full relative select-none overflow-visible touch-pan-y"
-      style={{
-        cursor: isDragging ? "grabbing" : hovered ? "pointer" : "default",
-        touchAction: "pan-y",
-        userSelect: "none",
-        WebkitUserSelect: "none",
-      }}
-    >
-      <Canvas
-        camera={{ position: [0, 0, 12], fov: 25 }}
-        dpr={[1, 2]}
-        gl={{ alpha: true, antialias: true }}
-        className="w-full h-full overflow-visible touch-pan-y"
-        style={{ touchAction: "pan-y" }}
-      >
-        {/* Crisp neutral studio lighting */}
-        <ambientLight intensity={1.5} />
-        <directionalLight position={[0, 4, 8]} intensity={2.0} color="#ffffff" />
-        <directionalLight position={[-4, 1, 4]} intensity={0.8} color="#ffffff" />
-        <directionalLight position={[4, -1, 4]} intensity={0.8} color="#ffffff" />
-        <pointLight position={[0, 0, 6]} intensity={1.0} color="#ffffff" distance={10} />
-
-        <Environment preset="city" environmentIntensity={0.5} />
-
-        {/* Physics Simulation */}
-        <Physics gravity={[0, -32, 0]} interpolate timeStep={1 / 60}>
-          <Suspense fallback={null}>
-            <LanyardScene
-              onHoverChange={setHovered}
-              isDragging={isDragging}
-              setIsDragging={setIsDragging}
-              isFlipped={isFlipped}
-              setIsFlipped={setIsFlipped}
-            />
-          </Suspense>
-        </Physics>
-      </Canvas>
-
-      {/* Floating Interactive Badge Hint Button */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsFlipped((prev) => !prev);
+    <LanyardErrorBoundary fallback={fallbackUI}>
+      <div
+        className="w-full h-full relative select-none overflow-visible touch-pan-y"
+        style={{
+          cursor: isDragging ? "grabbing" : hovered ? "pointer" : "default",
+          touchAction: "pan-y",
+          userSelect: "none",
+          WebkitUserSelect: "none",
         }}
-        className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[#0C130F] border border-[#a3e635] text-[#a3e635] hover:bg-[#a3e635] hover:text-[#050806] transition-all font-mono text-[0.72rem] tracking-wider uppercase flex items-center gap-2 shadow-[0_0_15px_rgba(163,230,53,0.3)] cursor-pointer z-40 rounded-sm"
-        title="Click to flip badge front and back"
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] animate-ping" />
-        <span>{isFlipped ? "⤾ FLIP TO PHOTO" : "⤾ FLIP TO NAME"}</span>
-      </button>
-    </div>
+        <Canvas
+          camera={{ position: [0, 0, 12], fov: 25 }}
+          dpr={[1, 2]}
+          gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener(
+              "webglcontextlost",
+              (e) => {
+                e.preventDefault();
+                setWebglLost(true);
+              },
+              { once: true }
+            );
+          }}
+          className="w-full h-full overflow-visible touch-pan-y"
+          style={{ touchAction: "pan-y" }}
+        >
+          {/* Crisp neutral studio lighting */}
+          <ambientLight intensity={1.5} />
+          <directionalLight position={[0, 4, 8]} intensity={2.0} color="#ffffff" />
+          <directionalLight position={[-4, 1, 4]} intensity={0.8} color="#ffffff" />
+          <directionalLight position={[4, -1, 4]} intensity={0.8} color="#ffffff" />
+          <pointLight position={[0, 0, 6]} intensity={1.0} color="#ffffff" distance={10} />
+
+          {/* Procedural environment lighting (zero external HDR network fetches) */}
+          <Environment resolution={128} frames={1}>
+            <group rotation={[-Math.PI / 3, 0, 1]}>
+              <Lightformer form="rect" intensity={2} position={[0, 5, -9]} scale={[10, 10, 1]} color="#ffffff" />
+              <Lightformer form="rect" intensity={1.5} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} color="#d4ffad" />
+              <Lightformer form="rect" intensity={1.5} position={[5, -1, -1]} rotation-y={-Math.PI / 2} scale={[10, 2, 1]} color="#ffffff" />
+            </group>
+          </Environment>
+
+          {/* Physics Simulation */}
+          <Physics gravity={[0, -32, 0]} interpolate timeStep={1 / 60}>
+            <Suspense fallback={null}>
+              <LanyardScene
+                onHoverChange={setHovered}
+                isDragging={isDragging}
+                setIsDragging={setIsDragging}
+                isFlipped={isFlipped}
+                setIsFlipped={setIsFlipped}
+              />
+            </Suspense>
+          </Physics>
+        </Canvas>
+
+        {/* Floating Interactive Badge Hint Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsFlipped((prev) => !prev);
+          }}
+          className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[#0C130F] border border-[#a3e635] text-[#a3e635] hover:bg-[#a3e635] hover:text-[#050806] transition-all font-mono text-[0.72rem] tracking-wider uppercase flex items-center gap-2 shadow-[0_0_15px_rgba(163,230,53,0.3)] cursor-pointer z-40 rounded-sm"
+          title="Click to flip badge front and back"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] animate-ping" />
+          <span>{isFlipped ? "⤾ FLIP TO PHOTO" : "⤾ FLIP TO NAME"}</span>
+        </button>
+      </div>
+    </LanyardErrorBoundary>
   );
 }

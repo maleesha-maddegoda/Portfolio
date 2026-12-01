@@ -2,33 +2,33 @@
 
 import { useEffect } from "react";
 
+/**
+ * Ensures browser back/forward (bfcache) and hash navigation restore scroll
+ * cleanly without trapping overflow or discarding deep-link anchors.
+ */
 export default function ScrollRestoration() {
   useEffect(() => {
-    // Disable browser's automatic scroll restoration to avoid restoring previous scroll positions
     if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
+      window.history.scrollRestoration = "auto";
     }
 
-    // Instantly scroll to the top of the page on refresh or open
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-
-    // If a hash exists in the URL, remove it without triggering a reload so browser doesn't anchor jump
-    if (window.location.hash) {
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search
-      );
-    }
-
-    const handleBeforeUnload = () => {
-      window.scrollTo(0, 0);
+    const restoreScrollLock = () => {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        restoreScrollLock();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("popstate", restoreScrollLock);
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("popstate", restoreScrollLock);
     };
   }, []);
 

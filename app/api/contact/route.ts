@@ -39,13 +39,20 @@ export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try {
     const raw = await request.text();
-    if (raw.length > 10000) {
+    if (Buffer.byteLength(raw, "utf8") > 10000) {
       return NextResponse.json(
         { error: "Payload exceeds allowable limit." },
         { status: 413 }
       );
     }
-    body = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { error: "Invalid JSON transmission format." },
+        { status: 400 }
+      );
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON transmission format." },
@@ -84,12 +91,20 @@ export async function POST(request: Request) {
     );
   }
 
-  // 6. Access Key Check (with default public key fallback)
-  const accessKey =
-    process.env.WEB3FORMS_ACCESS_KEY ||
-    "203197a5-d7d4-424c-b13e-3d145e0d66b7";
+  // 6. Access Key Check (strictly from server environment; never hardcoded)
+  const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
+  if (!accessKey || accessKey === "your_web3forms_access_key_here") {
+    return NextResponse.json(
+      {
+        error:
+          "Contact form transmission service is not configured locally. Please email directly.",
+      },
+      { status: 503 }
+    );
+  }
 
   // 7. Dispatch to Web3Forms
+  const safeSubjectName = name.replace(/[\r\n]+/g, " ");
   try {
     const response = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
@@ -97,13 +112,13 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      signal: AbortSignal.timeout(10000), // 10s timeout
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         access_key: accessKey,
         name,
         email,
         message,
-        subject: `[Portfolio Comms] New Transmission from ${name}`,
+        subject: `[Portfolio Comms] New Transmission from ${safeSubjectName}`,
         from_name: "Portfolio Comms Terminal",
       }),
     });
@@ -117,19 +132,17 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Provider verification challenge in effect. Please submit directly via the web form.",
+            "Transmission provider verification is currently active. Please reach out directly via email.",
         },
         { status: 502 }
       );
     }
 
-    if (!data.success) {
-      console.error("Web3Forms submission response error:", data);
+    if (!response.ok || !data.success) {
+      console.error("Web3Forms submission response error:", response.status);
       return NextResponse.json(
         {
-          error:
-            data.message ||
-            "Failed to dispatch message to recipient. Please try again.",
+          error: "Failed to dispatch message to recipient. Please try again or email directly.",
         },
         { status: 502 }
       );
@@ -140,7 +153,7 @@ export async function POST(request: Request) {
     console.error("Web3Forms transmission network error:", error);
     return NextResponse.json(
       { error: "Network error occurred while sending message." },
-      { status: 500 }
+      { status: 502 }
     );
   }
 }

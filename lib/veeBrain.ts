@@ -107,10 +107,15 @@ const intents: { words: string[]; reply: () => VeeReply }[] = [
           }
         : {
             text:
-              `Projects are currently being synchronized directly from GitHub repositories.\n\nYou can explore ${firstName}'s latest models, tools, and code repositories on GitHub below.`,
+              `Key Engineering Projects:\n\n` +
+              minorProjects
+                .slice(0, 5)
+                .map((p) => `• ${shortTitle(p.title)}\n  ${p.category} · ${p.tags.slice(0, 3).join(", ")}`)
+                .join("\n\n") +
+              `\n\nAsk me about any project by name, or explore all repositories below.`,
             actions: [
-              { label: "Explore GitHub Repositories", href: personalInfo.github },
               SECTION("projects", "Projects Section"),
+              { label: "GitHub", href: personalInfo.github },
             ],
           },
   },
@@ -272,7 +277,7 @@ export function veeReply(raw: string): VeeReply {
     };
   }
 
-  // A specific skill or tool ("does Venuja use React?")
+  // A specific skill or tool ("does Maleesha use PyTorch?")
   const skill = allSkills.find((s) => s.name.length > 1 && mentions(q, s.name));
   if (skill) {
     const used = allProjects.filter((p) => p.tags.some((t) => norm(t).includes(norm(skill.name))));

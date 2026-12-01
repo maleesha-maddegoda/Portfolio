@@ -55,10 +55,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
-        label: [["JetBrains Mono", "monospace"], { fontFeatureSettings: '"tnum"' }],
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        display: ["var(--font-space-grotesk)", "Space Grotesk", "sans-serif"],
+        heading: ["var(--font-space-grotesk)", "Space Grotesk", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "JetBrains Mono", "monospace"],
+        label: [["var(--font-jetbrains-mono)", "JetBrains Mono", "monospace"], { fontFeatureSettings: '"tnum"' }],
       },
       animation: {
         "spin-slow": "spin 12s linear infinite",

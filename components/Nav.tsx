@@ -18,7 +18,9 @@ export default function Nav() {
   const scrollProgress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
-    const handleScroll = () => {
+    let raf = 0;
+    const updateNav = () => {
+      raf = 0;
       setScrolled(window.scrollY > 40);
 
       const sections = NAV_ITEMS.map((item) => {
@@ -33,11 +35,29 @@ export default function Nav() {
       }
 
       const closest = sections.reduce((a, b) => (a.top < b.top ? a : b));
-      setActive(closest.id);
+      setActive((prev) => (prev === closest.id ? prev : closest.id));
     };
+
+    const handleScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateNav);
+    };
+
+    updateNav();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -47,6 +67,7 @@ export default function Nav() {
   return (
     <>
       <nav
+        aria-label="Primary navigation"
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b ${
           scrolled
             ? "backdrop-blur-xl border-[rgba(183,255,69,0.2)] bg-[#050806]/85 shadow-[0_4px_30px_rgba(0,0,0,0.8)]"
@@ -132,8 +153,11 @@ export default function Nav() {
           <div className="flex xl:hidden items-center gap-3">
             <button
               id="mobile-menu-btn"
+              type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              aria-label="Toggle mobile menu"
+              aria-label={menuOpen ? "Close mobile menu" : "Open mobile menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-menu"
               className="p-2 text-[#B7FF45] border border-[rgba(183,255,69,0.3)] bg-[#0C130F] hover:bg-[#B7FF45]/10 transition-colors"
             >
               {menuOpen ? (
@@ -153,6 +177,7 @@ export default function Nav() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div
+              id="mobile-nav-menu"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}

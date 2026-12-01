@@ -5,20 +5,20 @@
 
 import { personalInfo } from "@/data/portfolio";
 
-const SITE_URL = "https://maleesha.dev";
-const SITE_LABEL = "maleesha.dev";
+const SITE_URL = "https://maleesha-maddegoda.vercel.app";
+const SITE_LABEL = "maleesha-maddegoda.vercel.app";
 
 const C = {
-  ink: "#0b1222",
-  black: "#04060b",
-  blue: "#1f56f0",
-  blueLight: "#6b93ff",
+  ink: "#050806",
+  black: "#050806",
+  blue: "#4D8A00",
+  blueLight: "#B7FF45",
   paper: "#fbfcfe",
-  tint: "#f3f7ff",
-  tint2: "#e6eeff",
-  line: "#dde3ee",
-  muted: "#5f6b7e",
-  body: "#4a5568",
+  tint: "#f4fbe8",
+  tint2: "#e8f5d6",
+  line: "#d7e2cb",
+  muted: "#546153",
+  body: "#3d473c",
   white: "#ffffff",
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useId } from "react";
+import { useEffect, useRef, useId, useState } from "react";
 
 const CONVOY_W = 440;
 const CONVOY_H = 115;
@@ -8,17 +8,28 @@ const SPEED = 95; // px per second, so the crossing feels natural on every scree
 
 /**
  * Animated Alien Spacecraft Pursuit Footer
- *
- * Traverses the screen continuously from left to right (looping like the train):
- * - An alien stands on top of the spacecraft, clearly visible looking outside at the runner.
- * - In his hand, he holds a futuristic sci-fi ray blaster pistol and shoots laser bolts.
- * - The laser strikes the running human in the back / backpack!
- * - On impact: sparks burst, the human gets bumped forward, stumbles, recovers, and keeps sprinting!
- * - Once reaching the right edge, the pursuit seamlessly re-enters from the left.
+ * Pauses off-screen via IntersectionObserver so CSS animations don't burn GPU when invisible.
  */
 export default function AlienPursuit() {
+  const trackRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
   const id = useId();
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.01 }
+    );
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
 
   // Set the traversal duration based on window width so movement speed is constant
   useEffect(() => {
@@ -35,8 +46,11 @@ export default function AlienPursuit() {
 
   return (
     <div
+      ref={trackRef}
       aria-hidden="true"
-      className="pursuit-strip-track border-t border-[rgba(183,255,69,0.25)] select-none pointer-events-none"
+      className={`pursuit-strip-track border-t border-[rgba(183,255,69,0.25)] select-none pointer-events-none ${
+        inView ? "" : "pursuit-paused"
+      }`}
     >
       {/* ── Fixed Full-Width Planetary Horizon Line ── */}
       <div className="absolute inset-x-0 bottom-[14px] h-[2px] bg-[#B7FF45] shadow-[0_0_8px_#B7FF45] z-0" />

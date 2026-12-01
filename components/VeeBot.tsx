@@ -6,43 +6,14 @@ import { SECTIONS } from "@/lib/sections";
 
 type Msg = { id: number; from: "vee" | "you"; text: string; actions?: VeeAction[] };
 
-const SLEEP_AFTER = 30000; // ms of no attention (chat closed) before Vee dozes off
-const INTRO_DELAY = 13000; // ms after load (the opening loader runs ~10 s) before the one-time hello
+const SLEEP_AFTER = 30000; // ms of no attention (chat closed) before MAVIX dozes off
+const INTRO_DELAY = 3500; // ms after load before the one-time hello
 const INTRO_KEY = "vee-intro-seen";
 const GREETING: Msg = {
   id: 0,
   from: "vee",
   text: "Hi, I'm MAVIX — Maleesha's AI portfolio guide. Ask me about projects, skills, education, certifications or internships, or tap a suggestion below.",
 };
-
-// ── Colour themes: Vee reads the colour behind him and picks the one that stands out ──
-type Theme = "blue" | "ink" | "ice";
-const THEME_BODY: Record<Theme, [number, number, number]> = {
-  blue: [31, 86, 240],
-  ink: [11, 18, 34],
-  ice: [238, 243, 255],
-};
-const dist = (a: [number, number, number], b: [number, number, number]) =>
-  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-
-/** The first solid background colour found under (x, y), ignoring Vee himself */
-function backgroundAt(x: number, y: number, skip: HTMLElement | null): [number, number, number] {
-  for (const el of document.elementsFromPoint(x, y)) {
-    if (skip?.contains(el)) continue;
-    const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/);
-    if (!m) continue;
-    const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-    if (a >= 0.9) return [r, g, b];
-  }
-  return [251, 252, 254];
-}
-
-/** Ice on dark, navy and black backgrounds, ink on mid blues, blue on light ones */
-function pickTheme(bg: [number, number, number]): Theme {
-  const lum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
-  if (lum < 0.3) return "ice";
-  return dist(THEME_BODY.blue, bg) < 130 ? "ink" : "blue";
-}
 
 type Act = "hop" | "wink" | "wave" | "dance" | "look" | "cheer";
 const IDLE_ACTS: Act[] = ["wink", "look", "wave", "dance", "hop", "wink", "look"];
@@ -170,42 +141,42 @@ function VeeFigure() {
             <path d="M108 40 L116 42" />
           </g>
 
-          <text className="vee-z vee-z--1" x="96" y="24" fill="var(--vee-glow)" fontFamily="Inter, system-ui, sans-serif" fontSize="13" fontWeight="800">z</text>
-          <text className="vee-z vee-z--2" x="103" y="14" fill="var(--vee-glow)" fontFamily="Inter, system-ui, sans-serif" fontSize="9.5" fontWeight="800">z</text>
+          <path className="vee-z vee-z--1" d="M96 17 H102 L96 24 H102" fill="none" stroke="var(--vee-glow)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path className="vee-z vee-z--2" d="M104 9 H109 L104 14 H109" fill="none" stroke="var(--vee-glow)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
     </svg>
   );
 }
 
-/** Tiny static Vee (ice) for the chat header */
+/** Tiny static MAVIX mark (alien green) for the chat header */
 function VeeMark() {
   return (
     <svg viewBox="12 18 96 66" className="h-9 w-11 shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id="vee-m-rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#a6bbe6" />
+          <stop offset="0" stopColor="#B7FF45" />
+          <stop offset="1" stopColor="#101812" />
         </linearGradient>
         <linearGradient id="vee-m-face" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#d6e3fa" />
+          <stop offset="0" stopColor="#101812" />
+          <stop offset="1" stopColor="#050806" />
         </linearGradient>
         <linearGradient id="vee-m-ear" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5ce6ff" />
-          <stop offset="1" stopColor="#1fa0ff" />
+          <stop offset="0" stopColor="#D4FFAD" />
+          <stop offset="1" stopColor="#B7FF45" />
         </linearGradient>
       </defs>
       <rect x="15" y="43" width="11" height="21" rx="5.5" fill="url(#vee-m-ear)" />
-      <rect x="19.3" y="48" width="2.6" height="11" rx="1.3" fill="#eafcff" />
+      <rect x="19.3" y="48" width="2.6" height="11" rx="1.3" fill="#050806" />
       <rect x="94" y="43" width="11" height="21" rx="5.5" fill="url(#vee-m-ear)" />
-      <rect x="98.1" y="48" width="2.6" height="11" rx="1.3" fill="#eafcff" />
+      <rect x="98.1" y="48" width="2.6" height="11" rx="1.3" fill="#050806" />
       <path d={HEAD} fill="url(#vee-m-rim)" />
       <path d={HEAD} fill="url(#vee-m-face)" transform="translate(60 49.8) scale(0.945) translate(-60 -51)" />
-      <path d="M33 39 L40 32 H47" fill="none" stroke="#2f6bff" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="31" y="40" width="58" height="32" rx="9" fill="#030a1c" stroke="#2f7bff" strokeWidth="1.8" />
-      <rect x="44" y="49" width="8" height="13" rx="3.5" fill="#ffffff" />
-      <rect x="68" y="49" width="8" height="13" rx="3.5" fill="#ffffff" />
+      <path d="M33 39 L40 32 H47" fill="none" stroke="#B7FF45" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="31" y="40" width="58" height="32" rx="9" fill="#050806" stroke="#B7FF45" strokeWidth="1.8" />
+      <rect x="44" y="49" width="8" height="13" rx="3.5" fill="#B7FF45" />
+      <rect x="68" y="49" width="8" height="13" rx="3.5" fill="#B7FF45" />
     </svg>
   );
 }
@@ -301,8 +272,7 @@ export default function VeeBot() {
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
-  const [theme, setTheme] = useState<Theme>("blue");
-  const [lift, setLift] = useState(0); // keeps Vee above the footer at the bottom of the page
+  const [lift, setLift] = useState(0); // keeps MAVIX above the footer at the bottom of the page
   const [section, setSection] = useState("home");
   const [act, setAct] = useState<Act | null>(null);
 
@@ -311,20 +281,27 @@ export default function VeeBot() {
   const inputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const sleepTimer = useRef<number | undefined>(undefined);
+  const happyTimer = useRef<number | undefined>(undefined);
+  const bootTimer = useRef<number | undefined>(undefined);
+  const wakeHappyTimer = useRef<number | undefined>(undefined);
   const touched = useRef(false);
   const nextId = useRef(1);
   const panelId = useId();
 
   const flashHappy = useCallback((ms = 1300) => {
+    window.clearTimeout(happyTimer.current);
     setHappy(true);
-    window.setTimeout(() => setHappy(false), ms);
+    happyTimer.current = window.setTimeout(() => setHappy(false), ms);
   }, []);
 
   const actTimer = useRef<number | undefined>(undefined);
+  const lookTimers = useRef<number[]>([]);
   const lastSection = useRef("home");
   const perform = useCallback((a: Act) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     window.clearTimeout(actTimer.current);
+    lookTimers.current.forEach((t) => window.clearTimeout(t));
+    lookTimers.current = [];
     setAct(null);
     requestAnimationFrame(() => {
       setAct(a);
@@ -335,9 +312,11 @@ export default function VeeBot() {
           el?.style.setProperty("--ey", `${y}px`);
         };
         set(-4.5, -1);
-        window.setTimeout(() => set(4.5, -1), 450);
-        window.setTimeout(() => set(0, 1.5), 900);
-        window.setTimeout(() => set(0, 0), 1300);
+        lookTimers.current.push(
+          window.setTimeout(() => set(4.5, -1), 450),
+          window.setTimeout(() => set(0, 1.5), 900),
+          window.setTimeout(() => set(0, 0), 1300)
+        );
       }
       if (a === "cheer" || a === "dance") flashHappy(1200);
       actTimer.current = window.setTimeout(() => setAct(null), a === "look" ? 1400 : 1300);
@@ -345,12 +324,24 @@ export default function VeeBot() {
   }, [flashHappy]);
 
   const wake = useCallback(() => {
+    window.clearTimeout(bootTimer.current);
+    window.clearTimeout(wakeHappyTimer.current);
     setAwake(true);
     setPeek(false);
     setBooting(true);
-    window.setTimeout(() => setBooting(false), 900);
-    window.setTimeout(() => flashHappy(), 650);
+    bootTimer.current = window.setTimeout(() => setBooting(false), 900);
+    wakeHappyTimer.current = window.setTimeout(() => flashHappy(), 650);
   }, [flashHappy]);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(happyTimer.current);
+      window.clearTimeout(bootTimer.current);
+      window.clearTimeout(wakeHappyTimer.current);
+      window.clearTimeout(actTimer.current);
+      lookTimers.current.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
 
   // Doze off after a while when nobody is paying attention
   const resetSleep = useCallback(() => {
@@ -452,27 +443,25 @@ export default function VeeBot() {
       raf = 0;
       const footer = document.querySelector("#contact footer");
       const overlap = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
-      setLift(Math.round(overlap));
-      const bot = botRef.current?.getBoundingClientRect();
-      if (bot) setTheme(pickTheme(backgroundAt(bot.left + bot.width * 0.5, bot.top + bot.height * 0.45, rootRef.current)));
+      const nextLift = Math.round(overlap);
+      setLift((prev) => (prev === nextLift ? prev : nextLift));
+
       let current = "home";
       for (const s of SECTIONS) {
         const node = document.getElementById(s.id);
         if (node && node.getBoundingClientRect().top < window.innerHeight * 0.45) current = s.id;
       }
-      setSection(current);
+      setSection((prev) => (prev === current ? prev : current));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
     update();
-    const poll = window.setInterval(update, 1500); // catches the loader ending, resizes and late layout
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      window.clearInterval(poll);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -554,7 +543,6 @@ export default function VeeBot() {
       data-peek={peek ? "true" : undefined}
       data-think={typing ? "true" : undefined}
       data-act={act ?? undefined}
-      data-theme={theme}
     >
       {/* ── Chat panel ── */}
       {open && (

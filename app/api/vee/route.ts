@@ -55,13 +55,20 @@ export async function POST(request: Request) {
   let message: unknown;
   try {
     const raw = await request.text();
-    if (raw.length > 4096) {
+    if (Buffer.byteLength(raw, "utf8") > 4096) {
       return NextResponse.json(
         { text: "Please send a shorter question." },
         { status: 413 }
       );
     }
-    message = JSON.parse(raw).message;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json(
+        { text: "Please send a valid question." },
+        { status: 400 }
+      );
+    }
+    message = (parsed as Record<string, unknown>).message;
   } catch {
     return NextResponse.json(
       { text: "Please send a valid question." },

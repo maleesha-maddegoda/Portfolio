@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { personalInfo, heroStats } from "@/data/portfolio";
+import { PRELOADER_DONE_EVENT, isPreloaderDone } from "@/lib/webgl";
 import SectionHeader from "@/components/SectionHeader";
 
 /** Subtle cyber loading skeleton while WebGL and Rapier WASM initialize */
@@ -44,6 +46,45 @@ const RECENT = [
 ];
 
 export default function About() {
+  const lanyardHostRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [preloaderReady, setPreloaderReady] = useState(false);
+
+  useEffect(() => {
+    if (isPreloaderDone()) {
+      const id = window.setTimeout(() => setPreloaderReady(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const onDone = () => setPreloaderReady(true);
+    window.addEventListener(PRELOADER_DONE_EVENT, onDone, { once: true });
+    const safety = window.setTimeout(() => setPreloaderReady(true), 2500);
+    return () => {
+      window.removeEventListener(PRELOADER_DONE_EVENT, onDone);
+      window.clearTimeout(safety);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = lanyardHostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      const id = window.setTimeout(() => setInView(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section id="about" className="wrap py-[120px] relative">
       <SectionHeader
@@ -55,7 +96,7 @@ export default function About() {
 
         {/* ── Left Column: 3D Physics Lanyard hanging directly from horizontal line ── */}
         <motion.div
-          className="col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative -mt-14 z-20 overflow-visible"
+          className="col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative lg:-mt-14 z-20 overflow-visible"
           custom={0}
           variants={fadeUp}
           initial="hidden"
@@ -63,8 +104,12 @@ export default function About() {
           viewport={{ once: true }}
         >
           {/* 3D Physics Lanyard Canvas Container hanging flush from the <hr> / border-b */}
-          <div className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-pan-y" style={{ touchAction: "pan-y" }}>
-            <Lanyard />
+          <div
+            ref={lanyardHostRef}
+            className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-pan-y"
+            style={{ touchAction: "pan-y" }}
+          >
+            {inView && preloaderReady ? <Lanyard /> : <LanyardSkeleton />}
           </div>
 
           {/* ── HUD Telemetry Core Stack Tray ── */}

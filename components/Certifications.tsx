@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { certifications } from "@/data/portfolio";
 import SectionHeader from "@/components/SectionHeader";
@@ -17,24 +18,24 @@ export default function Certifications() {
           const body = (
             <div className="flex flex-col h-full justify-between">
               <div>
-                {/* Telemetry header */}
-                <div className="flex justify-between items-center font-mono text-[0.72rem] text-[#778379] pb-3 border-b border-[rgba(183,255,69,0.15)]">
+                <div className="flex justify-between items-center font-mono text-[0.72rem] text-[#8D9A8F] pb-3 border-b border-[rgba(183,255,69,0.15)]">
                   <span className="font-semibold text-[#B7FF45] uppercase tracking-wider">
                     {cert.issuer ?? "Official Credential"}
                   </span>
                   <span>{cert.date ?? `REC::0${i + 1}`}</span>
                 </div>
 
-                {/* Certificate image badge preview */}
                 <div className="relative w-full aspect-[1.414/1] mt-5 overflow-hidden bg-[#050806] border border-[rgba(183,255,69,0.2)] flex items-center justify-center p-4 group-hover:border-[#B7FF45]/60 transition-colors">
                   {cert.image ? (
-                    <img
+                    <Image
                       src={cert.image}
                       alt={cert.title}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      sizes="(max-width: 768px) 92vw, (max-width: 1024px) 45vw, 360px"
+                      className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="flex w-full h-full items-center justify-center text-[#778379] font-mono text-xs">
+                    <div className="flex w-full h-full items-center justify-center text-[#8D9A8F] font-mono text-xs">
                       [CREDENTIAL_RECORD]
                     </div>
                   )}
@@ -44,12 +45,13 @@ export default function Certifications() {
                   {cert.title}
                 </h3>
 
-                {cert.credentialId && (
-                  <p className="font-mono text-xs text-[#778379] mb-4">
+                {cert.credentialId ? (
+                  <p className="font-mono text-xs text-[#8D9A8F] mb-4">
                     ID: <span className="text-[#AAB6AA]">{cert.credentialId}</span>
                   </p>
+                ) : (
+                  <div className="mb-4" />
                 )}
-                {!cert.credentialId && <div className="mb-4" />}
               </div>
 
               {cert.link && (
@@ -77,7 +79,6 @@ export default function Certifications() {
                   rel="noopener noreferrer"
                   className="group relative w-full flex flex-col p-6 border border-[rgba(183,255,69,0.2)] bg-[#0C130F] transition-all duration-300 hover:border-[#B7FF45] hover:shadow-[0_0_24px_rgba(183,255,69,0.25)] hover:-translate-y-1"
                 >
-                  {/* Subtle corner tick */}
                   <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]/40 group-hover:border-[#B7FF45]" />
                   <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]/40 group-hover:border-[#B7FF45]" />
                   {body}

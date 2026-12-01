@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { fetchGitHubProjects } from "@/lib/github";
+import {
+  deduplicateProjects,
+  fetchGitHubProjects,
+  GitHubRateLimitError,
+} from "@/lib/github";
 import { minorProjects } from "@/data/portfolio";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 
@@ -7,7 +11,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  // 1. IP-based Rate Limiting (60 requests per minute)
   const clientIp = getClientIp(request);
   const rateLimit = checkRateLimit(`github-sync:${clientIp}`, 60, 60 * 1000);
 
@@ -16,15 +19,17 @@ export async function GET(request: Request) {
     "X-Content-Type-Options": "nosniff",
   };
 
+  const fallbackProjects = deduplicateProjects(minorProjects);
+
   if (!rateLimit.allowed) {
     return NextResponse.json(
       {
         success: false,
         source: "rate_limited",
         error: "Too many repository synchronization requests.",
-        count: minorProjects.length,
+        count: fallbackProjects.length,
         lastUpdated: new Date().toISOString(),
-        projects: minorProjects,
+        projects: fallbackProjects,
       },
       {
         status: 429,
@@ -38,14 +43,16 @@ export async function GET(request: Request) {
 
   try {
     const liveProjects = await fetchGitHubProjects();
+    const projects =
+      liveProjects.length > 0 ? liveProjects : fallbackProjects;
 
     return NextResponse.json(
       {
         success: true,
-        source: "github",
-        count: liveProjects.length,
+        source: liveProjects.length > 0 ? "github" : "fallback",
+        count: projects.length,
         lastUpdated: new Date().toISOString(),
-        projects: liveProjects,
+        projects,
       },
       {
         status: 200,
@@ -53,21 +60,22 @@ export async function GET(request: Request) {
       }
     );
   } catch (error: unknown) {
-    // Log detailed error internally on the server
+    const isRateLimited = error instanceof GitHubRateLimitError;
     console.error("Error syncing GitHub repositories:", error);
 
-    // Return sanitized error without exposing internal stack or tokens
     return NextResponse.json(
       {
         success: false,
-        source: "fallback",
-        error: "GitHub synchronization temporarily unavailable.",
-        count: minorProjects.length,
+        source: isRateLimited ? "rate_limited" : "fallback",
+        error: isRateLimited
+          ? "GitHub API rate limit reached. Showing local project archive."
+          : "GitHub synchronization temporarily unavailable. Showing local project archive.",
+        count: fallbackProjects.length,
         lastUpdated: new Date().toISOString(),
-        projects: minorProjects,
+        projects: fallbackProjects,
       },
       {
-        status: 200, // Return 200 with fallback data so client UI remains functional
+        status: 200,
         headers: cacheHeaders,
       }
     );

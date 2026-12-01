@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { skills } from "@/data/portfolio";
+import { SKILL_ICON_MAP } from "@/data/skillIcons";
 import SectionHeader from "@/components/SectionHeader";
 
 export default function Toolkit() {
   const [activeCategory, setActiveCategory] = useState(0);
 
   return (
-    <section id="tech-stack" className="py-[120px] bg-[#050806] relative">
+    <section id="skills" className="py-[120px] bg-[#050806] relative">
       <div className="wrap">
         <SectionHeader
           title="Tech Stack"
@@ -18,6 +20,8 @@ export default function Toolkit() {
 
         {/* Category tabs */}
         <motion.div
+          role="tablist"
+          aria-label="Technology skill categories"
           className="flex flex-wrap gap-2.5 mb-10"
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -27,6 +31,9 @@ export default function Toolkit() {
           {skills.map((cat, i) => (
             <button
               key={cat.category}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === i}
               onClick={() => setActiveCategory(i)}
               className={`relative flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-wider border overflow-hidden transition-all duration-200 ${
                 activeCategory === i
@@ -50,21 +57,24 @@ export default function Toolkit() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
+            role="tabpanel"
+            aria-label={skills[activeCategory].category}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5"
           >
             {skills[activeCategory].items.map((skill, i) => {
               const activeColor = skill.darkBrandColor ?? skill.brandColor ?? "#B7FF45";
+              const IconComponent = skill.iconKey ? SKILL_ICON_MAP[skill.iconKey] : undefined;
 
               return (
                 <motion.div
                   key={skill.name}
-                  initial={{ opacity: 0, scale: 0.9 }}
+                  initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.03, duration: 0.25 }}
+                  transition={{ delay: Math.min(i * 0.025, 0.2), duration: 0.2 }}
                   whileHover={{
                     y: -4,
                     borderColor: "#B7FF45",
@@ -79,16 +89,21 @@ export default function Toolkit() {
                   {/* Tile sweep */}
                   <span aria-hidden="true" className="tile-sweep" />
 
-                  {skill.Icon ? (
-                    <skill.Icon
-                      className="relative text-[34px] transition-all duration-300 opacity-80 group-hover:opacity-100 group-hover:scale-110"
+                  {IconComponent ? (
+                    <IconComponent
+                      aria-hidden="true"
+                      focusable="false"
+                      className="relative text-[34px] transition-all duration-300 opacity-85 group-hover:opacity-100 group-hover:scale-110"
                       style={{ color: activeColor }}
                     />
                   ) : skill.iconUrl ? (
-                    <img
+                    <Image
                       src={skill.iconUrl}
-                      alt={skill.name}
-                      className="relative w-[34px] h-[34px] transition-all duration-300 opacity-80 group-hover:opacity-100 group-hover:scale-110 object-contain"
+                      alt=""
+                      aria-hidden="true"
+                      width={34}
+                      height={34}
+                      className="relative w-[34px] h-[34px] transition-all duration-300 opacity-85 group-hover:opacity-100 group-hover:scale-110 object-contain"
                     />
                   ) : null}
 

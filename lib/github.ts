@@ -16,8 +16,37 @@ export interface GitHubRepo {
   created_at: string;
 }
 
+export class GitHubRateLimitError extends Error {
+  retryAfterSeconds: number;
+  constructor(message: string, retryAfterSeconds = 60) {
+    super(message);
+    this.name = "GitHubRateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 const GITHUB_USERNAME =
   personalInfo.github?.replace(/\/$/, "").split("/").pop() || "maleesha-maddegoda";
+
+const CACHE_TTL_MS = 60_000;
+let cachedProjects: { data: MinorProject[]; expiresAt: number } | null = null;
+let inFlightFetch: Promise<MinorProject[]> | null = null;
+
+export function resetGitHubCache(): void {
+  cachedProjects = null;
+  inFlightFetch = null;
+}
+
+export function isValidGitHubRepo(value: unknown): value is GitHubRepo {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.id === "number" &&
+    typeof r.name === "string" &&
+    r.name.length > 0 &&
+    typeof r.html_url === "string"
+  );
+}
 
 /**
  * Intelligent categorization based on repository topics, languages, and descriptions.
@@ -31,7 +60,6 @@ export function categorizeRepo(
   const lang = (repo.language || "").toLowerCase();
   const text = `${name} ${desc} ${topics.join(" ")}`;
 
-  // AI & ML
   if (
     topics.some((t) =>
       [
@@ -75,7 +103,6 @@ export function categorizeRepo(
     return "AI / ML";
   }
 
-  // Mobile App
   if (
     topics.some((t) =>
       [
@@ -102,7 +129,6 @@ export function categorizeRepo(
     return "Mobile App";
   }
 
-  // Fullstack / Backend
   if (
     topics.some((t) =>
       [
@@ -130,7 +156,6 @@ export function categorizeRepo(
     return "Fullstack";
   }
 
-  // Design
   if (
     topics.some((t) => ["design", "ui", "ux", "figma"].includes(t)) ||
     text.includes("figma") ||
@@ -140,7 +165,6 @@ export function categorizeRepo(
     return "Design";
   }
 
-  // Default heuristic based on primary language
   if (lang === "python") {
     return "AI / ML";
   }
@@ -152,7 +176,7 @@ export function categorizeRepo(
  * Converts repository kebab-case or snake_case name into a clean, professional title.
  */
 export function formatRepoTitle(rawName: string): string {
-  const parts = rawName.split(/[-_]+/);
+  const parts = rawName.split(/[-_]+/).filter(Boolean);
   const acronyms = new Set([
     "AI",
     "ML",
@@ -169,7 +193,7 @@ export function formatRepoTitle(rawName: string): string {
     "SLIIT",
     "CV",
     "MVP",
-    "IoT",
+    "IOT",
     "AR",
     "VR",
     "SDK",
@@ -179,7 +203,7 @@ export function formatRepoTitle(rawName: string): string {
   return parts
     .map((word) => {
       const upper = word.toUpperCase();
-      if (acronyms.has(upper)) return upper;
+      if (acronyms.has(upper)) return upper === "IOT" ? "IoT" : upper;
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
     })
     .join(" ");
@@ -197,11 +221,13 @@ export function getRepoTags(repo: GitHubRepo): string[] {
 
   if (repo.topics && Array.isArray(repo.topics)) {
     for (const topic of repo.topics) {
+      if (typeof topic !== "string" || !topic.trim()) continue;
       const formatted = topic
         .split("-")
+        .filter(Boolean)
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(" ");
-      if (!tags.includes(formatted) && tags.length < 5) {
+      if (formatted && !tags.includes(formatted) && tags.length < 5) {
         tags.push(formatted);
       }
     }
@@ -215,71 +241,138 @@ export function getRepoTags(repo: GitHubRepo): string[] {
 }
 
 /**
- * Fetches all public repositories for the configured GitHub username.
+ * Deduplicates projects by normalized GitHub URL (or title as secondary key).
  */
-export async function fetchGitHubProjects(): Promise<MinorProject[]> {
-  const url = `https://api.github.com/users/${encodeURIComponent(
-    GITHUB_USERNAME
-  )}/repos?sort=pushed&direction=desc&per_page=100`;
+export function deduplicateProjects(projects: MinorProject[]): MinorProject[] {
+  const seen = new Set<string>();
+  const result: MinorProject[] = [];
 
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github.v3+json",
-    "User-Agent": "Portfolio-GitHub-Sync/1.0",
-  };
-
-  const token = process.env.GITHUB_TOKEN || process.env.GITHUB_PAT;
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  for (const project of projects) {
+    const key = (project.github || project.title).trim().toLowerCase().replace(/\/$/, "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(project);
   }
 
-  const response = await fetch(url, {
-    headers,
-    next: { revalidate: 60 }, // Cache and revalidate every 60 seconds
-  });
+  return result;
+}
 
-  if (!response.ok) {
-    throw new Error(
-      `GitHub API error: ${response.status} ${response.statusText}`
-    );
+function sanitizeHttpUrl(url: string | null | undefined): string | undefined {
+  if (!url || typeof url !== "string") return undefined;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.toString()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Fetches all public repositories for the configured GitHub username with
+ * timeout, validation, rate-limit handling, caching, and request deduplication.
+ */
+export async function fetchGitHubProjects(options?: {
+  bypassCache?: boolean;
+  timeoutMs?: number;
+}): Promise<MinorProject[]> {
+  const now = Date.now();
+  if (!options?.bypassCache && cachedProjects && cachedProjects.expiresAt > now) {
+    return cachedProjects.data;
   }
 
-  const repos: GitHubRepo[] = await response.json();
-
-  if (!Array.isArray(repos)) {
-    return [];
+  if (inFlightFetch) {
+    return inFlightFetch;
   }
 
-  // Filter out:
-  // 1. Profile README repository (where repo name matches username)
-  // 2. Archived repos if desired, but keep active public repositories
-  return repos
-    .filter((repo) => repo.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase())
-    .map((repo) => {
-      const category = categorizeRepo(repo);
-      const title = formatRepoTitle(repo.name);
-      const description =
-        repo.description?.trim() ||
-        `Production-grade repository exploring ${category.toLowerCase()} architecture, clean code standards, and modern deployment.`;
-      const tags = getRepoTags(repo);
-      const live =
-        repo.homepage && (repo.homepage.startsWith("https://") || repo.homepage.startsWith("http://"))
-          ? repo.homepage
-          : undefined;
-      const githubUrl =
-        repo.html_url && (repo.html_url.startsWith("https://") || repo.html_url.startsWith("http://"))
-          ? repo.html_url
-          : `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(repo.name)}`;
+  const timeoutMs = options?.timeoutMs ?? 8000;
 
-      return {
-        title,
-        description,
-        tags,
-        category,
-        github: githubUrl,
-        live,
-        stars: repo.stargazers_count,
-        updatedAt: repo.pushed_at,
-        isFork: repo.fork,
-      };
+  inFlightFetch = (async () => {
+    const url = `https://api.github.com/users/${encodeURIComponent(
+      GITHUB_USERNAME
+    )}/repos?sort=pushed&direction=desc&per_page=100`;
+
+    const headers: Record<string, string> = {
+      Accept: "application/vnd.github.v3+json",
+      "User-Agent": "Portfolio-GitHub-Sync/1.0",
+    };
+
+    const token = process.env.GITHUB_TOKEN || process.env.GITHUB_PAT;
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(timeoutMs),
+      next: { revalidate: 60 },
     });
+
+    if (
+      response.status === 429 ||
+      (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0")
+    ) {
+      const retryAfter = Number(response.headers.get("retry-after")) || 60;
+      throw new GitHubRateLimitError(
+        `GitHub API rate limit exceeded (${response.status}).`,
+        retryAfter
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+    }
+
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload)) {
+      throw new Error("Invalid GitHub API response format: expected an array.");
+    }
+
+    const validRepos = payload.filter(isValidGitHubRepo);
+
+    const mapped: MinorProject[] = validRepos
+      .filter((repo) => repo.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase())
+      .map((repo) => {
+        const category = categorizeRepo(repo);
+        const title = formatRepoTitle(repo.name);
+        const description =
+          repo.description?.trim() ||
+          `Production-grade repository exploring ${category.toLowerCase()} architecture, clean code standards, and modern deployment.`;
+        const tags = getRepoTags(repo);
+        const live = sanitizeHttpUrl(repo.homepage);
+        const githubUrl =
+          sanitizeHttpUrl(repo.html_url) ??
+          `https://github.com/${GITHUB_USERNAME}/${encodeURIComponent(repo.name)}`;
+
+        return {
+          title,
+          description,
+          tags,
+          category,
+          github: githubUrl,
+          live,
+          stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,
+          updatedAt: typeof repo.pushed_at === "string" ? repo.pushed_at : undefined,
+          isFork: Boolean(repo.fork),
+        };
+      });
+
+    const projects = deduplicateProjects(mapped);
+    cachedProjects = {
+      data: projects,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+    return projects;
+  })();
+
+  try {
+    return await inFlightFetch;
+  } finally {
+    inFlightFetch = null;
+  }
 }

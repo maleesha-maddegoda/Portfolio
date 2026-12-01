@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { experience, education } from "@/data/portfolio";
 import SectionHeader from "@/components/SectionHeader";
@@ -108,11 +109,12 @@ export default function Experience() {
                   <span className="font-mono text-xs font-bold text-[#B7FF45] tracking-wider">{item.period}</span>
                   {item.logo && (
                     <div className="p-2 bg-[#0C130F] border border-[rgba(183,255,69,0.2)] rounded">
-                      <img
+                      <Image
                         src={item.logo}
                         alt=""
                         aria-hidden="true"
-                        loading="lazy"
+                        width={64}
+                        height={56}
                         className="h-14 w-auto max-w-[80px] object-contain"
                       />
                     </div>
