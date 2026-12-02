@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef } from "react";
-import Spline from "@splinetool/react-spline";
-import type { Application } from "@splinetool/runtime";
+import { Application } from "@splinetool/runtime";
 
 type SplineApp = Application & {
   dispose?: () => void;
+  setSize?: (width: number, height: number) => void;
   _renderer?: {
     pipeline?: {
       logoOverlayPass?: { enabled?: boolean };
@@ -55,6 +55,7 @@ function disableRuntimeLogo(spline: SplineApp) {
 
 export default function SplineScene({ onFailure }: { onFailure: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const splineRef = useRef<SplineApp | null>(null);
   const cleanTimerRef = useRef<number | null>(null);
 
@@ -82,24 +83,61 @@ export default function SplineScene({ onFailure }: { onFailure: () => void }) {
   }, [makeSceneTransparent]);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let cancelled = false;
+    let app: SplineApp | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+
+    try {
+      // Force the WebGL backend because @splinetool/runtime v2's auto-selected
+      // WebGPU/TSL backend can throw GPUDepthStencilState pipeline errors in Chromium.
+      app = new Application(canvas, {
+        renderMode: "auto",
+        renderer: "webgl",
+      }) as SplineApp;
+      splineRef.current = app;
+
+      if (containerRef.current && typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver((entries) => {
+          const rect = entries[0]?.contentRect;
+          if (!rect || !app?.setSize) return;
+          if (rect.width > 0 && rect.height > 0) {
+            app.setSize(rect.width, rect.height);
+          }
+        });
+        resizeObserver.observe(containerRef.current);
+      }
+
+      app
+        .load(SPLINE_SCENE_URL)
+        .then(() => {
+          if (cancelled) return;
+          cleanSplineChrome();
+          cleanTimerRef.current = window.setTimeout(cleanSplineChrome, 300);
+        })
+        .catch(() => {
+          if (!cancelled) onFailure();
+        });
+    } catch {
+      onFailure();
+    }
+
     return () => {
+      cancelled = true;
+      resizeObserver?.disconnect();
       if (cleanTimerRef.current !== null) {
         window.clearTimeout(cleanTimerRef.current);
       }
       try {
-        splineRef.current?.dispose?.();
+        app?.dispose?.();
       } catch {
         // Ignore disposal errors on unmount
       }
       splineRef.current = null;
     };
-  }, []);
-
-  const handleLoad = (spline: Application) => {
-    splineRef.current = spline as SplineApp;
-    cleanSplineChrome();
-    cleanTimerRef.current = window.setTimeout(cleanSplineChrome, 300);
-  };
+  }, [cleanSplineChrome, onFailure]);
 
   return (
     <div ref={containerRef} className="w-full h-full relative overflow-hidden spline-wrapper">
@@ -124,12 +162,11 @@ export default function SplineScene({ onFailure }: { onFailure: () => void }) {
           pointer-events: none !important;
         }
       `}</style>
-      <Spline
-        scene={SPLINE_SCENE_URL}
-        className="w-full h-full"
+      <canvas
+        ref={canvasRef}
+        className="block w-full h-full"
         style={{ background: "transparent" }}
-        onLoad={handleLoad}
-        onError={() => onFailure()}
+        aria-label="Interactive 3D robot scene"
       />
     </div>
   );
