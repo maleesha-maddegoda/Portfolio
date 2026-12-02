@@ -9,7 +9,12 @@ import SectionListenButton from "@/components/SectionListenButton";
 import Nav from "@/components/Nav";
 import VeeBot from "@/components/VeeBot";
 import ThemeToggle from "@/components/ThemeToggle";
-import { VOICE_TOUR_SECTIONS, splitNarrationSegments } from "@/data/voiceGuide";
+import {
+  VOICE_TOUR_SECTIONS,
+  formatTextForSpeech,
+  splitNarrationSegments,
+} from "@/data/voiceGuide";
+import { selectPreferredVoice } from "@/hooks/useSpeechSynthesis";
 import { createMatchMedia } from "../vitest.setup";
 
 interface MockUtterance {
@@ -437,5 +442,142 @@ describe("Phase 16 — Interactive Portfolio Voice Guide", () => {
     expect(errorSpy).not.toHaveBeenCalled();
 
     errorSpy.mockRestore();
+  });
+
+  it("ranks neural and Google voices ahead of legacy robotic voices and formats technical acronyms for speech", () => {
+    const preferred = selectPreferredVoice(
+      [
+        {
+          name: "Microsoft David - English (United States)",
+          lang: "en-US",
+          voiceURI: "david",
+          localService: true,
+        },
+        {
+          name: "Google US English",
+          lang: "en-US",
+          voiceURI: "google-en",
+          localService: false,
+        },
+        {
+          name: "Microsoft AndrewMultilingual Online (Natural) - English (United States)",
+          lang: "en-US",
+          voiceURI: "andrew",
+          localService: false,
+        },
+      ],
+      "en"
+    );
+    expect(preferred?.voiceURI).toBe("andrew");
+
+    const formatted = formatTextForSpeech(
+      "Undergraduate at SLIIT working with YOLOv8, OpenCV, Next.js, and SQL.",
+      "en"
+    );
+    expect(formatted).toContain("S L I I T");
+    expect(formatted).toContain("Yolo v 8");
+    expect(formatted).toContain("Open C V");
+    expect(formatted).toContain("Next J S");
+    expect(formatted).toContain("S Q L");
+  });
+
+  it("plays studio neural MP3 tracks with speed adjustment, tour advance, and automatic Web Speech fallback on audio error", async () => {
+    const speechMock = installSpeechMock([
+      { name: "Microsoft Andrew Online (Natural)", lang: "en-US", voiceURI: "andrew" },
+    ]);
+
+    const originalAudio = window.Audio;
+    const createdAudios: Array<{
+      src: string;
+      preload: string;
+      playbackRate: number;
+      currentTime: number;
+      duration: number;
+      play: ReturnType<typeof vi.fn>;
+      pause: ReturnType<typeof vi.fn>;
+      load: ReturnType<typeof vi.fn>;
+      removeAttribute: ReturnType<typeof vi.fn>;
+      onplaying: (() => void) | null;
+      ontimeupdate: (() => void) | null;
+      onended: (() => void) | null;
+      onerror: (() => void) | null;
+    }> = [];
+
+    const AudioMock = vi.fn().mockImplementation(function (this: Record<string, unknown>, src: string) {
+      const instance = {
+        src,
+        preload: "auto",
+        playbackRate: 1,
+        currentTime: 0,
+        duration: 10,
+        play: vi.fn(() => {
+          instance.onplaying?.();
+          return Promise.resolve();
+        }),
+        pause: vi.fn(),
+        load: vi.fn(),
+        removeAttribute: vi.fn(),
+        onplaying: null as (() => void) | null,
+        ontimeupdate: null as (() => void) | null,
+        onended: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+      };
+      createdAudios.push(instance);
+      return instance;
+    });
+    Object.defineProperty(window, "Audio", {
+      configurable: true,
+      writable: true,
+      value: AudioMock,
+    });
+
+    try {
+      renderWithGuide();
+      fireEvent.click(screen.getByTestId("voice-guide-toggle"));
+
+      expect(screen.getByTestId("voice-guide-panel")).toHaveTextContent(/Andrew \(Neural Studio\)/i);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Start Tour$/i }));
+      expect(createdAudios).toHaveLength(1);
+      expect(createdAudios[0].src).toBe("/audio/en/home.mp3");
+      expect(screen.getByTestId("voice-guide-status")).toHaveTextContent("SPEAKING");
+
+      // Speed adjustment applies immediately
+      fireEvent.click(screen.getByRole("button", { name: "1.1x" }));
+      expect(createdAudios[0].playbackRate).toBe(1.1);
+
+      // Pause & Resume drive HTMLAudioElement
+      fireEvent.click(screen.getByRole("button", { name: /^Pause$/i }));
+      expect(createdAudios[0].pause).toHaveBeenCalled();
+      expect(screen.getByTestId("voice-guide-status")).toHaveTextContent("PAUSED");
+
+      fireEvent.click(screen.getByRole("button", { name: /^Resume$/i }));
+      expect(createdAudios[0].play).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("voice-guide-status")).toHaveTextContent("SPEAKING");
+
+      // Audio ended advances automatically to section 2
+      act(() => {
+        createdAudios[0].onended?.();
+      });
+      await waitFor(() => {
+        expect(createdAudios).toHaveLength(2);
+        expect(createdAudios[1].src).toBe("/audio/en/about.mp3");
+        expect(screen.getByTestId("voice-guide-counter")).toHaveTextContent(/Section 2 of 8/i);
+      });
+
+      // If studio audio errors out, fall back seamlessly to Web Speech synthesis
+      act(() => {
+        createdAudios[1].onerror?.();
+      });
+      await waitFor(() => {
+        expect(speechMock.speak).toHaveBeenCalled();
+      });
+    } finally {
+      Object.defineProperty(window, "Audio", {
+        configurable: true,
+        writable: true,
+        value: originalAudio,
+      });
+    }
   });
 });

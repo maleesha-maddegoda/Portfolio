@@ -16,12 +16,13 @@ export interface VoiceLanguageOption {
   nativeLabel: string;
   bcp47: string;
   matchPrefixes: string[];
+  studioVoiceLabel: string;
 }
 
 export interface LocalizedNarration {
   title: string;
   script: string;
-  /** Optional pre-recorded audio path if supplied alongside Web Speech API */
+  /** Optional pre-recorded neural audio path in /public/audio */
   audioUrl?: string;
 }
 
@@ -39,6 +40,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguage, VoiceLanguageOption> = {
     nativeLabel: "English",
     bcp47: "en-US",
     matchPrefixes: ["en"],
+    studioVoiceLabel: "Andrew (Neural Studio)",
   },
   si: {
     code: "si",
@@ -46,6 +48,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguage, VoiceLanguageOption> = {
     nativeLabel: "සිංහල",
     bcp47: "si-LK",
     matchPrefixes: ["si-lk", "si"],
+    studioVoiceLabel: "Sameera (Neural Studio)",
   },
   ta: {
     code: "ta",
@@ -53,6 +56,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguage, VoiceLanguageOption> = {
     nativeLabel: "தமிழ்",
     bcp47: "ta-LK",
     matchPrefixes: ["ta-lk", "ta-in", "ta-sg", "ta"],
+    studioVoiceLabel: "Kumar (Neural Studio)",
   },
 };
 
@@ -241,6 +245,49 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
 export const VOICE_SECTION_MAP = new Map<VoiceSectionId, VoiceSectionScript>(
   VOICE_TOUR_SECTIONS.map((section) => [section.id, section])
 );
+
+/**
+ * Resolves curated pre-generated MP3 URLs cleanly per section and language.
+ */
+export function getStudioAudioUrl(sectionId: VoiceSectionId, language: VoiceLanguage): string {
+  const custom = VOICE_SECTION_MAP.get(sectionId)?.translations[language]?.audioUrl;
+  return custom || `/audio/${language}/${sectionId}.mp3`;
+}
+
+/**
+ * Formats technical tokens into speech-friendly phrasing so both neural TTS
+ * and fallback browser speech engines pronounce them naturally without slurring.
+ */
+export function formatTextForSpeech(text: string, language: VoiceLanguage): string {
+  let out = text.replace(/\s+/g, " ").trim();
+  if (!out) return "";
+
+  if (language === "en") {
+    out = out
+      .replace(/\bSLIIT\b/g, "S L I I T")
+      .replace(/\bYOLOv8\b/g, "Yolo v 8")
+      .replace(/\bOpenCV\b/g, "Open C V")
+      .replace(/\bNext\.js\b/g, "Next J S")
+      .replace(/\bNode\.js\b/g, "Node J S")
+      .replace(/\bFastAPI\b/g, "Fast A P I")
+      .replace(/\bMLOps\b/g, "M L Ops")
+      .replace(/\bSQL\b/g, "S Q L")
+      .replace(/\bIEEE\b/g, "I triple E")
+      .replace(/\bIET\b/g, "I E T")
+      .replace(/\bKDU\b/g, "K D U")
+      .replace(/\bUI\/UX\b/gi, "U I and U X");
+  } else {
+    // Give Sinhala and Tamil TTS engines cleaner spacing on Romanized acronyms
+    out = out
+      .replace(/\bSLIIT\b/g, "S L I I T")
+      .replace(/\bOpenCV\b/g, "Open C V")
+      .replace(/\bYOLOv8\b/g, "Yolo v 8")
+      .replace(/\bNext\.js\b/g, "Next J S")
+      .replace(/\bNode\.js\b/g, "Node J S");
+  }
+
+  return out;
+}
 
 /**
  * Splits curated scripts cleanly by sentence boundaries so queued

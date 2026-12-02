@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   VOICE_LANGUAGES,
+  formatTextForSpeech,
   splitNarrationSegments,
   type VoiceLanguage,
 } from "@/data/voiceGuide";
@@ -97,6 +98,31 @@ export function filterVoicesForLanguage(
   });
 }
 
+export function isLegacyRoboticVoice(voice: SpeechVoiceInfo | null): boolean {
+  if (!voice) return false;
+  if (/natural|neural|online|google|enhanced|premium/i.test(voice.name)) return false;
+  return /microsoft (david|zira|mark|hazel|george|susan|richard|ravi|heera|kalpana|valluvar)|espeak|festival/i.test(
+    voice.name
+  );
+}
+
+function scoreVoiceNaturalness(voice: SpeechVoiceInfo, exactBcp: string): number {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+
+  if (/natural|neural|multilingual/.test(name)) score += 45;
+  else if (/online/.test(name)) score += 35;
+  else if (/google|enhanced|premium|siri/.test(name)) score += 30;
+  else if (/ava|andrew|emma|brian|aria|jenny|ryan|libby|sonia|samantha|daniel|karen/.test(name)) score += 22;
+
+  if (name.includes("andrew") || name.includes("ava")) score += 6;
+  if (voice.lang.toLowerCase() === exactBcp) score += 12;
+  if (!voice.localService) score += 4;
+  if (isLegacyRoboticVoice(voice)) score -= 25;
+
+  return score;
+}
+
 export function selectPreferredVoice(
   voices: SpeechVoiceInfo[],
   language: VoiceLanguage,
@@ -111,21 +137,19 @@ export function selectPreferredVoice(
   }
 
   const exactBcp = VOICE_LANGUAGES[language].bcp47.toLowerCase();
-  const isNaturalVoice = (v: SpeechVoiceInfo) =>
-    /natural|neural|online|google|samantha|aria|ava|jenny|ryan|libby/i.test(v.name);
+  let bestVoice = candidates[0];
+  let bestScore = scoreVoiceNaturalness(bestVoice, exactBcp);
 
-  const naturalRegionalMatch = candidates.find(
-    (v) => v.lang.toLowerCase() === exactBcp && isNaturalVoice(v)
-  );
-  if (naturalRegionalMatch) return naturalRegionalMatch;
+  for (let i = 1; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    const score = scoreVoiceNaturalness(candidate, exactBcp);
+    if (score > bestScore) {
+      bestVoice = candidate;
+      bestScore = score;
+    }
+  }
 
-  const naturalAnyMatch = candidates.find(isNaturalVoice);
-  if (naturalAnyMatch) return naturalAnyMatch;
-
-  const regionalMatch = candidates.find((v) => v.lang.toLowerCase() === exactBcp);
-  if (regionalMatch) return regionalMatch;
-
-  return candidates[0];
+  return bestVoice;
 }
 
 const subscribeNoop = () => () => {};
@@ -299,7 +323,8 @@ export function useSpeechSynthesis(activeLanguage: VoiceLanguage = "en"): UseSpe
         setNotice(null);
       }
 
-      const segments = splitNarrationSegments(options.text);
+      const preparedSpeech = formatTextForSpeech(options.text, options.language);
+      const segments = splitNarrationSegments(preparedSpeech);
       if (segments.length === 0) {
         updateStatus("completed");
         setProgress(100);
@@ -332,7 +357,7 @@ export function useSpeechSynthesis(activeLanguage: VoiceLanguage = "en"): UseSpe
 
         const utterance = new SpeechSynthesisUtterance(segments[index]);
         utterance.lang = chosenRawVoice?.lang || VOICE_LANGUAGES[options.language].bcp47;
-        utterance.rate = options.rate ?? 0.98;
+        utterance.rate = options.rate ?? 0.96;
         utterance.pitch = options.pitch ?? 1.0;
         utterance.volume = options.volume ?? 1.0;
         if (chosenRawVoice) {

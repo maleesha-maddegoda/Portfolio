@@ -194,7 +194,17 @@ export default function VoiceGuidePanel() {
                 <span>
                   Language: <strong className="text-[var(--text-primary)]">{VOICE_LANGUAGES[guide.language].label}</strong>
                 </span>
-                {guide.selectedVoice ? (
+                {guide.playbackEngine === "studio" ? (
+                  <span
+                    className="truncate max-w-[200px]"
+                    title={VOICE_LANGUAGES[guide.language].studioVoiceLabel}
+                  >
+                    Voice:{" "}
+                    <strong className="text-[var(--accent)]">
+                      {VOICE_LANGUAGES[guide.language].studioVoiceLabel}
+                    </strong>
+                  </span>
+                ) : guide.selectedVoice ? (
                   <span className="truncate max-w-[190px]" title={guide.selectedVoice.name}>
                     Voice: <strong className="text-[var(--text-primary)]">{guide.selectedVoice.name}</strong>
                   </span>
@@ -350,7 +360,68 @@ export default function VoiceGuidePanel() {
                 </div>
               )}
 
-              {guide.matchingVoices.length > 1 && (
+              {/* Playback Speed */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  Speed
+                </span>
+                <div className="flex items-center gap-1" role="group" aria-label="Narration speed">
+                  {[0.9, 1, 1.1].map((spd) => {
+                    const activeSpeed = Math.abs(guide.playbackRate - spd) < 0.02;
+                    return (
+                      <button
+                        key={spd}
+                        type="button"
+                        onClick={() => guide.setPlaybackRate(spd)}
+                        aria-pressed={activeSpeed}
+                        className={`px-2 py-0.5 border font-mono text-[10px] transition-colors ${
+                          activeSpeed
+                            ? "border-[var(--accent)] bg-[var(--accent-highlight)] text-[var(--accent)] font-bold"
+                            : "border-[var(--border-color)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                        }`}
+                      >
+                        {spd.toFixed(1)}x
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {(guide.playbackEngine === "studio" || guide.preferBrowserVoice) && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                    Voice Source
+                  </span>
+                  <div className="flex items-center gap-1" role="group" aria-label="Voice engine">
+                    <button
+                      type="button"
+                      onClick={() => guide.setPreferBrowserVoice(false)}
+                      aria-pressed={!guide.preferBrowserVoice}
+                      className={`px-2 py-0.5 border font-mono text-[10px] transition-colors ${
+                        !guide.preferBrowserVoice
+                          ? "border-[var(--accent)] bg-[var(--accent-highlight)] text-[var(--accent)] font-bold"
+                          : "border-[var(--border-color)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                      }`}
+                    >
+                      Studio Neural
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => guide.setPreferBrowserVoice(true)}
+                      aria-pressed={guide.preferBrowserVoice}
+                      className={`px-2 py-0.5 border font-mono text-[10px] transition-colors ${
+                        guide.preferBrowserVoice
+                          ? "border-[var(--accent)] bg-[var(--accent-highlight)] text-[var(--accent)] font-bold"
+                          : "border-[var(--border-color)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                      }`}
+                    >
+                      Browser
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {guide.playbackEngine === "browser" && guide.matchingVoices.length > 1 && (
                 <div>
                   <label
                     htmlFor="voice-guide-voice-select"
@@ -370,6 +441,15 @@ export default function VoiceGuidePanel() {
                       </option>
                     ))}
                   </select>
+                </div>
+              )}
+
+              {guide.isRoboticFallbackVoice && (
+                <div
+                  role="status"
+                  className="border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-2 font-mono text-[10px] text-[var(--status-warning-text)] leading-relaxed"
+                >
+                  Using basic OS speech voice ({guide.selectedVoice?.name}). Switch Voice Source to Studio Neural or select a Natural/Google voice for human quality.
                 </div>
               )}
 

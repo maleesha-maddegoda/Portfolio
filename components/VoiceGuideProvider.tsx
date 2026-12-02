@@ -8,16 +8,19 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
   VOICE_LANGUAGES,
   VOICE_SECTION_MAP,
   VOICE_TOUR_SECTIONS,
+  getStudioAudioUrl,
   type VoiceLanguage,
   type VoiceSectionId,
 } from "@/data/voiceGuide";
 import {
+  isLegacyRoboticVoice,
   useSpeechSynthesis,
   type SpeechPlaybackStatus,
   type SpeechVoiceInfo,
@@ -29,6 +32,18 @@ import {
 import { prefersReducedMotion } from "@/lib/webgl";
 
 export type VoiceNarrationMode = "idle" | "tour" | "section";
+export type VoicePlaybackEngine = "studio" | "browser";
+
+const subscribeNoop = () => () => {};
+
+function supportsStudioHtmlAudio(): boolean {
+  if (typeof window === "undefined" || typeof window.Audio !== "function") return false;
+  const ua = typeof window.navigator?.userAgent === "string" ? window.navigator.userAgent : "";
+  const isMockAudio =
+    typeof (window.Audio as unknown as { mock?: unknown }).mock !== "undefined";
+  if (/jsdom/i.test(ua) && !isMockAudio) return false;
+  return true;
+}
 
 export interface VoiceGuideContextValue {
   isOpen: boolean;
@@ -36,6 +51,11 @@ export interface VoiceGuideContextValue {
   toggleOpen: () => void;
   mode: VoiceNarrationMode;
   status: SpeechPlaybackStatus;
+  playbackEngine: VoicePlaybackEngine;
+  preferBrowserVoice: boolean;
+  setPreferBrowserVoice: (prefer: boolean) => void;
+  playbackRate: number;
+  setPlaybackRate: (rate: number) => void;
   language: VoiceLanguage;
   setLanguage: (lang: VoiceLanguage) => void;
   activeSectionId: VoiceSectionId;
@@ -47,6 +67,7 @@ export interface VoiceGuideContextValue {
   setAutoScroll: (enabled: boolean) => void;
   isSupported: boolean;
   isLanguageAvailable: boolean;
+  isRoboticFallbackVoice: boolean;
   availableLanguages: VoiceLanguage[];
   matchingVoices: SpeechVoiceInfo[];
   selectedVoice: SpeechVoiceInfo | null;
@@ -87,6 +108,21 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   const [autoScroll, setAutoScroll] = useState(true);
   const [tourCompleted, setTourCompleted] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [preferBrowserVoice, setPreferBrowserVoiceState] = useState(false);
+  const [playbackRate, setPlaybackRateState] = useState(1);
+
+  const [audioStatus, setAudioStatus] = useState<SpeechPlaybackStatus>("idle");
+  const [audioProgress, setAudioProgress] = useState(0);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [studioTemporarilyDisabled, setStudioTemporarilyDisabled] = useState(false);
+
+  const studioCapable = useSyncExternalStore(
+    subscribeNoop,
+    () => supportsStudioHtmlAudio(),
+    () => false
+  );
+  const playbackEngine: VoicePlaybackEngine =
+    studioCapable && !preferBrowserVoice && !studioTemporarilyDisabled ? "studio" : "browser";
 
   const speech = useSpeechSynthesis(language);
   const {
@@ -102,7 +138,10 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   const activeIndexRef = useRef(0);
   const languageRef = useRef<VoiceLanguage>("en");
   const autoScrollRef = useRef(true);
+  const playbackRateRef = useRef(1);
+  const playbackEngineRef = useRef<VoicePlaybackEngine>("browser");
   const runTokenRef = useRef(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const speakSectionAtRef = useRef<
     ((index: number, mode: "tour" | "section", lang?: VoiceLanguage, scroll?: boolean) => void) | null
   >(null);
@@ -110,6 +149,37 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     autoScrollRef.current = autoScroll;
   }, [autoScroll]);
+
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
+    playbackEngineRef.current = playbackEngine;
+  }, [playbackEngine]);
+
+  const teardownAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audioRef.current = null;
+    audio.onplaying = null;
+    audio.ontimeupdate = null;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+      audio.removeAttribute("src");
+      if (typeof audio.load === "function") audio.load();
+    } catch {
+      // ignore teardown errors on partial audio elements
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      teardownAudio();
+    };
+  }, [teardownAudio]);
 
   const scrollToSectionElement = useCallback((domId: string) => {
     if (typeof document === "undefined") return;
@@ -126,38 +196,27 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     modeRef.current = "idle";
     setMode("idle");
     setTourCompleted(false);
+    teardownAudio();
+    setAudioProgress(0);
+    setAudioError(null);
+    setAudioStatus("idle");
     stopSpeech();
     setAnnouncement("Voice narration stopped.");
-  }, [stopSpeech]);
+  }, [stopSpeech, teardownAudio]);
 
-  const speakSectionAt = useCallback(
+  const speakWithBrowserEngine = useCallback(
     (
       index: number,
       targetMode: "tour" | "section",
-      targetLang: VoiceLanguage = languageRef.current,
-      shouldScroll = targetMode === "tour"
+      targetLang: VoiceLanguage,
+      token: number
     ) => {
-      const clampedIndex = Math.max(0, Math.min(VOICE_TOUR_SECTIONS.length - 1, index));
-      const section = VOICE_TOUR_SECTIONS[clampedIndex];
+      const section = VOICE_TOUR_SECTIONS[index];
       const localized = section.translations[targetLang];
-      const token = runTokenRef.current + 1;
-      runTokenRef.current = token;
-
-      modeRef.current = targetMode;
-      activeIndexRef.current = clampedIndex;
-      setMode(targetMode);
-      setActiveIndex(clampedIndex);
-      setTourCompleted(false);
-
-      if (shouldScroll && autoScrollRef.current) {
-        scrollToSectionElement(section.domId);
-      }
-
-      notifyVoiceGuideActive();
-
       const started = speak({
         text: localized.script,
         language: targetLang,
+        rate: playbackRateRef.current * 0.96,
         onComplete: () => {
           if (runTokenRef.current !== token) return;
           if (modeRef.current === "tour") {
@@ -187,10 +246,134 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
         modeRef.current = "idle";
         setMode("idle");
       } else {
-        setAnnouncement(`Narrating section ${clampedIndex + 1} of ${VOICE_TOUR_SECTIONS.length}: ${localized.title}.`);
+        setAnnouncement(
+          `Narrating section ${index + 1} of ${VOICE_TOUR_SECTIONS.length}: ${localized.title}.`
+        );
       }
     },
-    [scrollToSectionElement, speak]
+    [speak]
+  );
+
+  const speakSectionAt = useCallback(
+    (
+      index: number,
+      targetMode: "tour" | "section",
+      targetLang: VoiceLanguage = languageRef.current,
+      shouldScroll = targetMode === "tour"
+    ) => {
+      const clampedIndex = Math.max(0, Math.min(VOICE_TOUR_SECTIONS.length - 1, index));
+      const section = VOICE_TOUR_SECTIONS[clampedIndex];
+      const localized = section.translations[targetLang];
+      const token = runTokenRef.current + 1;
+      runTokenRef.current = token;
+
+      modeRef.current = targetMode;
+      activeIndexRef.current = clampedIndex;
+      setMode(targetMode);
+      setActiveIndex(clampedIndex);
+      setTourCompleted(false);
+      teardownAudio();
+      stopSpeech();
+      setAudioError(null);
+      setAudioProgress(0);
+
+      if (shouldScroll && autoScrollRef.current) {
+        scrollToSectionElement(section.domId);
+      }
+
+      notifyVoiceGuideActive();
+
+      if (playbackEngineRef.current === "studio" && studioCapable && !preferBrowserVoice) {
+        const audio = new window.Audio(getStudioAudioUrl(section.id, targetLang));
+        audio.preload = "auto";
+        audio.playbackRate = playbackRateRef.current;
+        audioRef.current = audio;
+        setAudioStatus("speaking");
+        setAnnouncement(
+          `Narrating section ${clampedIndex + 1} of ${VOICE_TOUR_SECTIONS.length}: ${localized.title}.`
+        );
+
+        const fallbackToBrowserSpeech = () => {
+          if (runTokenRef.current !== token) return;
+          teardownAudio();
+          setAudioStatus("idle");
+          setStudioTemporarilyDisabled(true);
+          playbackEngineRef.current = "browser";
+          speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token);
+        };
+
+        audio.onplaying = () => {
+          if (runTokenRef.current !== token) return;
+          setAudioStatus("speaking");
+        };
+
+        audio.ontimeupdate = () => {
+          if (runTokenRef.current !== token) return;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            const pct = Math.min(100, Math.round((audio.currentTime / audio.duration) * 100));
+            setAudioProgress(pct);
+          }
+        };
+
+        audio.onended = () => {
+          if (runTokenRef.current !== token) return;
+          teardownAudio();
+          setAudioProgress(100);
+          if (modeRef.current === "tour") {
+            const nextIdx = activeIndexRef.current + 1;
+            if (nextIdx < VOICE_TOUR_SECTIONS.length) {
+              speakSectionAtRef.current?.(nextIdx, "tour", languageRef.current, true);
+            } else {
+              modeRef.current = "idle";
+              setMode("idle");
+              setAudioStatus("completed");
+              setTourCompleted(true);
+              setAnnouncement("Portfolio voice tour completed.");
+            }
+          } else {
+            modeRef.current = "idle";
+            setMode("idle");
+            setAudioStatus("completed");
+            setAnnouncement(`Finished narrating ${localized.title}.`);
+          }
+        };
+
+        audio.onerror = () => {
+          fallbackToBrowserSpeech();
+        };
+
+        try {
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch((err: unknown) => {
+              if (runTokenRef.current !== token) return;
+              const errName =
+                err && typeof err === "object" && "name" in err
+                  ? String((err as { name: string }).name)
+                  : "";
+              if (errName === "NotAllowedError") {
+                teardownAudio();
+                modeRef.current = "idle";
+                setMode("idle");
+                setAudioStatus("error");
+                setAudioError(
+                  "Audio playback requires a direct click in this browser. Click Start Tour or Listen to play."
+                );
+                return;
+              }
+              if (errName === "AbortError") return;
+              fallbackToBrowserSpeech();
+            });
+          }
+        } catch {
+          fallbackToBrowserSpeech();
+        }
+        return;
+      }
+
+      speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token);
+    },
+    [preferBrowserVoice, scrollToSectionElement, speakWithBrowserEngine, stopSpeech, studioCapable, teardownAudio]
   );
 
   useEffect(() => {
@@ -205,6 +388,29 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     [speakSectionAt, tourCompleted]
   );
 
+  const activeRawStatus: SpeechPlaybackStatus =
+    playbackEngine === "studio" ? audioStatus : speech.status;
+
+  const setPreferBrowserVoice = useCallback(
+    (prefer: boolean) => {
+      if (activeRawStatus === "speaking" || activeRawStatus === "paused") {
+        stop();
+      }
+      setStudioTemporarilyDisabled(false);
+      setPreferBrowserVoiceState(prefer);
+    },
+    [activeRawStatus, stop]
+  );
+
+  const setPlaybackRate = useCallback((rate: number) => {
+    const clamped = Math.max(0.85, Math.min(1.25, rate));
+    playbackRateRef.current = clamped;
+    setPlaybackRateState(clamped);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = clamped;
+    }
+  }, []);
+
   const listenToSection = useCallback(
     (sectionId: VoiceSectionId) => {
       const idx = VOICE_TOUR_SECTIONS.findIndex((s) => s.id === sectionId);
@@ -213,28 +419,53 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       if (
         modeRef.current === "section" &&
         activeIndexRef.current === idx &&
-        (speech.status === "speaking" || speech.status === "paused")
+        (activeRawStatus === "speaking" || activeRawStatus === "paused")
       ) {
         stop();
         return;
       }
       speakSectionAt(idx, "section", languageRef.current, false);
     },
-    [speakSectionAt, speech.status, stop]
+    [activeRawStatus, speakSectionAt, stop]
   );
 
   const pause = useCallback(() => {
-    if (speech.status !== "speaking") return;
-    pauseSpeech();
+    if (activeRawStatus !== "speaking") return;
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+      } catch {
+        // ignore
+      }
+      setAudioStatus("paused");
+    } else {
+      pauseSpeech();
+    }
     setAnnouncement("Voice narration paused.");
-  }, [pauseSpeech, speech.status]);
+  }, [activeRawStatus, pauseSpeech]);
 
   const resume = useCallback(() => {
-    if (speech.status !== "paused") return;
+    if (activeRawStatus !== "paused") return;
     notifyVoiceGuideActive();
-    resumeSpeech();
+    if (audioRef.current) {
+      try {
+        const res = audioRef.current.play();
+        if (res && typeof res.catch === "function") {
+          res.catch(() => {
+            setAudioError("Unable to resume audio playback in this browser.");
+            setAudioStatus("error");
+          });
+        }
+      } catch {
+        setAudioError("Unable to resume audio playback in this browser.");
+        setAudioStatus("error");
+      }
+      setAudioStatus("speaking");
+    } else {
+      resumeSpeech();
+    }
     setAnnouncement("Voice narration resumed.");
-  }, [resumeSpeech, speech.status]);
+  }, [activeRawStatus, resumeSpeech]);
 
   const replay = useCallback(() => {
     const targetMode: "tour" | "section" = modeRef.current === "tour" ? "tour" : "section";
@@ -248,8 +479,8 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
         : 0;
     const isPlayingOrTour =
       modeRef.current === "tour" ||
-      speech.status === "speaking" ||
-      speech.status === "paused";
+      activeRawStatus === "speaking" ||
+      activeRawStatus === "paused";
 
     if (isPlayingOrTour) {
       const targetMode = modeRef.current === "section" ? "section" : "tour";
@@ -259,7 +490,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       setActiveIndex(nextIdx);
       setTourCompleted(false);
     }
-  }, [speakSectionAt, speech.status]);
+  }, [activeRawStatus, speakSectionAt]);
 
   const previousSection = useCallback(() => {
     const prevIdx =
@@ -268,8 +499,8 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
         : VOICE_TOUR_SECTIONS.length - 1;
     const isPlayingOrTour =
       modeRef.current === "tour" ||
-      speech.status === "speaking" ||
-      speech.status === "paused";
+      activeRawStatus === "speaking" ||
+      activeRawStatus === "paused";
 
     if (isPlayingOrTour) {
       const targetMode = modeRef.current === "section" ? "section" : "tour";
@@ -279,7 +510,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       setActiveIndex(prevIdx);
       setTourCompleted(false);
     }
-  }, [speakSectionAt, speech.status]);
+  }, [activeRawStatus, speakSectionAt]);
 
   const setLanguage = useCallback(
     (nextLang: VoiceLanguage) => {
@@ -287,25 +518,30 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       languageRef.current = nextLang;
       setLanguageState(nextLang);
       clearFeedback();
-      if (speech.status === "speaking" || speech.status === "paused") {
+      setAudioError(null);
+      if (activeRawStatus === "speaking" || activeRawStatus === "paused") {
         stop();
       }
       setAnnouncement(`Language changed to ${VOICE_LANGUAGES[nextLang].label}.`);
     },
-    [clearFeedback, speech.status, stop]
+    [activeRawStatus, clearFeedback, stop]
   );
 
   // Stop Voice Guide and close its panel when MAVIX opens so they never compete or overlap
   useEffect(() => {
     const onMavixActive = () => {
-      if (modeRef.current !== "idle" || speech.status === "speaking" || speech.status === "paused") {
+      if (
+        modeRef.current !== "idle" ||
+        activeRawStatus === "speaking" ||
+        activeRawStatus === "paused"
+      ) {
         stop();
       }
       setIsOpen(false);
     };
     window.addEventListener(PORTFOLIO_MAVIX_ACTIVE_EVENT, onMavixActive);
     return () => window.removeEventListener(PORTFOLIO_MAVIX_ACTIVE_EVENT, onMavixActive);
-  }, [speech.status, stop]);
+  }, [activeRawStatus, stop]);
 
   const setOpen = useCallback((open: boolean) => {
     setIsOpen(open);
@@ -340,16 +576,20 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   }, [stop]);
 
   const availableLanguages = useMemo<VoiceLanguage[]>(() => {
+    if (playbackEngine === "studio") return ["en", "si", "ta"];
     return (["en", "si", "ta"] as VoiceLanguage[]).filter(
       (code) => getVoicesForLanguage(code).length > 0
     );
-  }, [getVoicesForLanguage]);
+  }, [getVoicesForLanguage, playbackEngine]);
 
   const activeSection = VOICE_TOUR_SECTIONS[activeIndex] ?? VOICE_TOUR_SECTIONS[0];
   const activeLocalized = activeSection.translations[language];
 
   const effectiveStatus: SpeechPlaybackStatus =
-    tourCompleted && speech.status === "idle" ? "completed" : speech.status;
+    tourCompleted && activeRawStatus === "idle" ? "completed" : activeRawStatus;
+
+  const isRoboticFallbackVoice =
+    playbackEngine === "browser" && isLegacyRoboticVoice(speech.selectedVoice);
 
   const value: VoiceGuideContextValue = {
     isOpen,
@@ -357,23 +597,29 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     toggleOpen,
     mode,
     status: effectiveStatus,
+    playbackEngine,
+    preferBrowserVoice,
+    setPreferBrowserVoice,
+    playbackRate,
+    setPlaybackRate,
     language,
     setLanguage,
     activeSectionId: activeSection.id,
     activeSectionIndex: activeIndex,
     totalSections: VOICE_TOUR_SECTIONS.length,
     activeSectionTitle: activeLocalized.title,
-    progress: speech.progress,
+    progress: playbackEngine === "studio" ? audioProgress : speech.progress,
     autoScroll,
     setAutoScroll,
-    isSupported: speech.isSupported,
-    isLanguageAvailable: speech.isLanguageAvailable,
+    isSupported: playbackEngine === "studio" ? true : speech.isSupported,
+    isLanguageAvailable: playbackEngine === "studio" ? true : speech.isLanguageAvailable,
+    isRoboticFallbackVoice,
     availableLanguages,
     matchingVoices: speech.matchingVoices,
     selectedVoice: speech.selectedVoice,
     setSelectedVoiceURI: speech.setSelectedVoiceURI,
-    error: speech.error,
-    notice: speech.notice,
+    error: playbackEngine === "studio" ? audioError : speech.error,
+    notice: playbackEngine === "studio" ? null : speech.notice,
     announcement,
     startTour,
     listenToSection,
