@@ -15,6 +15,11 @@ export const personalInfo = {
   github: "https://github.com/maleesha-maddegoda",
   linkedin: "https://www.linkedin.com/in/maleesha-maddegoda/",
   instagram: "",
+  facebook: "",
+  discord: "",
+  huggingface: "",
+  kaggle: "",
+  x: "",
   whatsappNumber: "+94 77 123 4567",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
   resumeLink: "/Resume.pdf",
@@ -61,7 +66,7 @@ export const skills: SkillCategory[] = [
     items: [
       { name: "Python", iconKey: "python", brandColor: "#3776AB", darkBrandColor: "#5aa7e8", bgColor: "rgba(55, 118, 171, 0.12)", hoverGlow: "rgba(55, 118, 171, 0.35)" },
       { name: "TypeScript", iconKey: "typescript", brandColor: "#3178C6", darkBrandColor: "#5b9ee8", bgColor: "rgba(49, 120, 198, 0.12)", hoverGlow: "rgba(49, 120, 198, 0.35)" },
-      { name: "JavaScript", iconKey: "javascript", brandColor: "#F7DF1E", darkBrandColor: "#f7e54f", bgColor: "rgba(247, 223, 30, 0.12)", hoverGlow: "rgba(247, 223, 30, 0.35)" },
+      { name: "JavaScript", iconKey: "javascript", brandColor: "#A16207", darkBrandColor: "#f7e54f", bgColor: "rgba(247, 223, 30, 0.12)", hoverGlow: "rgba(247, 223, 30, 0.35)" },
       { name: "Java", iconKey: "java", brandColor: "#ED8B00", darkBrandColor: "#f5a73b", bgColor: "rgba(237, 139, 0, 0.12)", hoverGlow: "rgba(237, 139, 0, 0.35)" },
       { name: "C++", iconKey: "cpp", brandColor: "#00599C", darkBrandColor: "#3d96db", bgColor: "rgba(0, 89, 156, 0.12)", hoverGlow: "rgba(0, 89, 156, 0.35)" },
       { name: "SQL", iconKey: "sql", brandColor: "#336791", darkBrandColor: "#5d99cc", bgColor: "rgba(51, 103, 145, 0.12)", hoverGlow: "rgba(51, 103, 145, 0.35)" },
@@ -77,9 +82,9 @@ export const skills: SkillCategory[] = [
       { name: "PyTorch", iconKey: "pytorch", brandColor: "#EE4C2C", darkBrandColor: "#f76e52", bgColor: "rgba(238, 76, 44, 0.12)", hoverGlow: "rgba(238, 76, 44, 0.35)" },
       { name: "TensorFlow", iconKey: "tensorflow", brandColor: "#FF6F00", darkBrandColor: "#ff9033", bgColor: "rgba(255, 111, 0, 0.12)", hoverGlow: "rgba(255, 111, 0, 0.35)" },
       { name: "OpenCV", iconKey: "opencv", brandColor: "#5C3EE8", darkBrandColor: "#846cf0", bgColor: "rgba(92, 62, 232, 0.12)", hoverGlow: "rgba(92, 62, 232, 0.35)" },
-      { name: "YOLOv8", iconKey: "yolov8", brandColor: "#00FFFF", darkBrandColor: "#55ffff", bgColor: "rgba(0, 255, 255, 0.12)", hoverGlow: "rgba(0, 255, 255, 0.35)" },
-      { name: "Scikit-Learn", iconKey: "scikit-learn", brandColor: "#F7931E", darkBrandColor: "#f9aa4f", bgColor: "rgba(247, 147, 30, 0.12)", hoverGlow: "rgba(247, 147, 30, 0.35)" },
-      { name: "Hugging Face", iconKey: "huggingface", brandColor: "#FFD21E", darkBrandColor: "#ffe169", bgColor: "rgba(255, 210, 30, 0.12)", hoverGlow: "rgba(255, 210, 30, 0.35)" },
+      { name: "YOLOv8", iconKey: "yolov8", brandColor: "#0E7490", darkBrandColor: "#55ffff", bgColor: "rgba(0, 255, 255, 0.12)", hoverGlow: "rgba(0, 255, 255, 0.35)" },
+      { name: "Scikit-Learn", iconKey: "scikit-learn", brandColor: "#C25E00", darkBrandColor: "#f9aa4f", bgColor: "rgba(247, 147, 30, 0.12)", hoverGlow: "rgba(247, 147, 30, 0.35)" },
+      { name: "Hugging Face", iconKey: "huggingface", brandColor: "#B45309", darkBrandColor: "#ffe169", bgColor: "rgba(255, 210, 30, 0.12)", hoverGlow: "rgba(255, 210, 30, 0.35)" },
       { name: "LangChain", iconKey: "langchain", brandColor: "#1C3C3C", darkBrandColor: "#489999", bgColor: "rgba(28, 60, 60, 0.15)", hoverGlow: "rgba(72, 153, 153, 0.40)" },
       { name: "Pandas", iconKey: "pandas", brandColor: "#150458", darkBrandColor: "#7c6bb5", bgColor: "rgba(21, 4, 88, 0.15)", hoverGlow: "rgba(124, 107, 181, 0.40)" },
       { name: "NumPy", iconKey: "numpy", brandColor: "#013243", darkBrandColor: "#4eaec9", bgColor: "rgba(1, 50, 67, 0.15)", hoverGlow: "rgba(78, 174, 201, 0.40)" },
@@ -121,7 +126,7 @@ export const skills: SkillCategory[] = [
       { name: "Docker", iconKey: "docker", brandColor: "#2496ED", darkBrandColor: "#57aef2", bgColor: "rgba(36, 150, 237, 0.12)", hoverGlow: "rgba(36, 150, 237, 0.35)" },
       { name: "Git", iconKey: "git", brandColor: "#F05032", darkBrandColor: "#f3725b", bgColor: "rgba(240, 80, 50, 0.12)", hoverGlow: "rgba(240, 80, 50, 0.35)" },
       { name: "GitHub", iconKey: "github", brandColor: "#181717", darkBrandColor: "#e6edf3", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
-      { name: "Linux", iconKey: "linux", brandColor: "#FCC624", darkBrandColor: "#fcd45c", bgColor: "rgba(252, 198, 36, 0.12)", hoverGlow: "rgba(252, 198, 36, 0.35)" },
+      { name: "Linux", iconKey: "linux", brandColor: "#A16207", darkBrandColor: "#fcd45c", bgColor: "rgba(252, 198, 36, 0.12)", hoverGlow: "rgba(252, 198, 36, 0.35)" },
       { name: "Postman", iconKey: "postman", brandColor: "#FF6C37", darkBrandColor: "#ff8c61", bgColor: "rgba(255, 108, 55, 0.12)", hoverGlow: "rgba(255, 108, 55, 0.35)" },
       { name: "VS Code", iconKey: "vscode", brandColor: "#007ACC", darkBrandColor: "#3ea2e6", bgColor: "rgba(0, 122, 204, 0.12)", hoverGlow: "rgba(0, 122, 204, 0.35)" },
       { name: "Vercel", iconKey: "vercel", brandColor: "#000000", darkBrandColor: "#ffffff", bgColor: "rgba(255, 255, 255, 0.08)", hoverGlow: "rgba(255, 255, 255, 0.35)" },
@@ -152,7 +157,60 @@ export interface FeaturedProject {
   reversed?: boolean;
 }
 
-export const featuredProjects: FeaturedProject[] = [];
+export const featuredProjects: FeaturedProject[] = [
+  {
+    id: 1,
+    title: "AgriNova AI",
+    description:
+      "Designed an agricultural health platform combining EfficientNet-B0 crop-leaf disease classification with OpenCV/HSV lesion-severity estimation. The platform also incorporates multilingual AI advisory and geospatial outbreak monitoring.",
+    longDescription:
+      "Built for field-ready crop pathology triage across PyTorch inference APIs and real-time spatial telemetry.",
+    imageUrl: "/projects/agrinova-showcase.png",
+    tags: ["PyTorch", "FastAPI", "React", "OpenCV", "Google Gemini", "Supabase", "PostgreSQL"],
+    github: "https://github.com/maleesha-maddegoda/agrinova-ai",
+    role: "Lead AI & Full-Stack Engineer",
+    reversed: false,
+  },
+  {
+    id: 2,
+    title: "Earth Scope",
+    description:
+      "Built a web-based Earth-science analytics platform using NASA POWER and MERRA-2 datasets. Its analysis includes spatial methods and statistical trend testing such as OLS and Mann–Kendall with multiple-testing correction.",
+    longDescription:
+      "Containerized climate telemetry backend with Redis query caching and interactive trend visualization.",
+    imageUrl: "/projects/earthscope-showcase.png",
+    tags: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "Docker"],
+    github: "https://github.com/maleesha-maddegoda/Earth-Scope",
+    role: "ML & Data Pipeline Developer",
+    reversed: true,
+  },
+  {
+    id: 3,
+    title: "Serenity AI Companion",
+    description:
+      "Developed an empathetic AI companion supporting English, Sinhala and Tamil. Features include voice and text interaction, emotion-aware responses and a session-based mood journal.",
+    longDescription:
+      "Multilingual voice & text companion built around low-latency speech loops and grounded mental-health support.",
+    imageUrl: "/projects/serenity-showcase.png",
+    tags: ["React", "Node.js", "Express", "Google Gemini", "Web Audio API"],
+    github: "https://github.com/maleesha-maddegoda/serenity-ai-companion",
+    role: "Full-Stack & AI Developer",
+    reversed: false,
+  },
+  {
+    id: 4,
+    title: "Legal Mind AI",
+    description:
+      "Created a legal-document analysis application for clause-risk assessment, document summarisation and deadline extraction, with Google Calendar synchronisation.",
+    longDescription:
+      "Structured LLM contract auditing workflow backed by FastAPI validation and MySQL persistence.",
+    imageUrl: "/projects/legalmind-showcase.png",
+    tags: ["React", "FastAPI", "Google Gemini", "MySQL", "Google Calendar API"],
+    github: "https://github.com/maleesha-maddegoda/legal-mind-ai",
+    role: "AI & Backend Architect",
+    reversed: true,
+  },
+];
 
 // ─── MINOR PROJECTS ───────────────────────────────────────
 export interface MinorProject {

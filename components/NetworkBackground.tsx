@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTheme } from "@/components/ThemeProvider";
 
 interface Node {
   x: number;
@@ -13,10 +14,18 @@ const LINK_DISTANCE = 150;
 
 /**
  * Hero background: drifting nodes joined by faint lines (neural-network look).
- * Automatically pauses RAF when scrolled out of view or when tab is hidden.
+ * Adapts particle palette to the active theme and pauses RAF when off-screen.
  */
 export default function NetworkBackground({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  const redrawRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    redrawRef.current?.();
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,7 +37,6 @@ export default function NetworkBackground({ className = "" }: { className?: stri
     }
     if (!canvas || !ctx) return;
 
-    const rgb = "183, 255, 69";
     const reduceMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,6 +69,10 @@ export default function NetworkBackground({ className = "" }: { className?: stri
 
     const drawFrame = (advance: boolean) => {
       if (width <= 0 || height <= 0) return;
+      const isLight = themeRef.current === "light";
+      const rgb = isLight ? "77, 145, 64" : "163, 232, 135";
+      const maxAlpha = isLight ? 0.24 : 0.32;
+
       ctx.clearRect(0, 0, width, height);
 
       if (advance) {
@@ -81,7 +93,7 @@ export default function NetworkBackground({ className = "" }: { className?: stri
           if (Math.abs(dx) > LINK_DISTANCE || Math.abs(dy) > LINK_DISTANCE) continue;
           const d = Math.hypot(dx, dy);
           if (d < LINK_DISTANCE) {
-            ctx.strokeStyle = `rgba(${rgb},${0.35 * (1 - d / LINK_DISTANCE)})`;
+            ctx.strokeStyle = `rgba(${rgb},${maxAlpha * (1 - d / LINK_DISTANCE)})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -90,13 +102,15 @@ export default function NetworkBackground({ className = "" }: { className?: stri
         }
       }
 
-      ctx.fillStyle = `rgb(${rgb})`;
+      ctx.fillStyle = `rgba(${rgb}, ${isLight ? 0.65 : 0.9})`;
       for (const n of nodes) {
         ctx.beginPath();
         ctx.arc(n.x, n.y, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     };
+
+    redrawRef.current = () => drawFrame(false);
 
     const tick = () => {
       raf = 0;
@@ -140,6 +154,7 @@ export default function NetworkBackground({ className = "" }: { className?: stri
     syncLoop();
 
     return () => {
+      redrawRef.current = null;
       cancelAnimationFrame(raf);
       observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -151,7 +166,7 @@ export default function NetworkBackground({ className = "" }: { className?: stri
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`absolute inset-0 w-full h-full pointer-events-none opacity-[0.55] ${className}`}
+      className={`absolute inset-0 w-full h-full pointer-events-none opacity-45 dark:opacity-55 ${className}`}
     />
   );
 }

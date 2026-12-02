@@ -8,6 +8,7 @@ import Achievements from "@/components/Achievements";
 import Certifications from "@/components/Certifications";
 import Contact from "@/components/Contact";
 import ClientVeeBot from "@/components/ClientVeeBot";
+import SideRails from "@/components/SideRails";
 import { SHOW_ACHIEVEMENTS } from "@/lib/sections";
 import { minorProjects } from "@/data/portfolio";
 
@@ -30,6 +31,9 @@ export default function Home() {
         <Certifications />
         <Contact />
       </div>
+
+      {/* Fixed side account & email rails */}
+      <SideRails />
 
       {/* MAVIX, the interactive portfolio guide (bottom-right) */}
       <ClientVeeBot />

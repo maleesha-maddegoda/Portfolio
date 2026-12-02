@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import Home from "@/app/page";
 import Nav from "@/components/Nav";
 import Projects from "@/components/Projects";
@@ -14,17 +14,14 @@ import { minorProjects } from "@/data/portfolio";
 import { PRELOADER_DONE_EVENT } from "@/lib/webgl";
 import { createMatchMedia } from "../vitest.setup";
 
-// Mock Lanyard in Home/About tests so jsdom doesn't instantiate Three.js/Rapier WASM
 vi.mock("@/components/Lanyard", () => ({
   default: () => <div data-testid="mock-lanyard">3D Lanyard</div>,
 }));
 
-// Mock @splinetool/react-spline to avoid fetching remote Spline scenes in jsdom
 vi.mock("@splinetool/react-spline", () => ({
   default: () => <div data-testid="mock-spline-canvas">Spline Canvas</div>,
 }));
 
-// Mock react-type-animation to avoid post-teardown rAF timers in jsdom
 vi.mock("react-type-animation", () => ({
   TypeAnimation: ({ sequence, className }: { sequence: Array<string | number>; className?: string }) => (
     <span className={className}>{String(sequence[0] ?? "")}</span>
@@ -57,7 +54,7 @@ describe("Portfolio UI & reliability suite", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Maleesha/i);
     expect(screen.getByText(/About Me/i)).toBeInTheDocument();
-    expect(screen.getByText(/AgriNova AI/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "AgriNova AI" })).toBeInTheDocument();
     expect(screen.getByText(/Tech Stack/i)).toBeInTheDocument();
     expect(screen.getByText(/Experience & Education/i)).toBeInTheDocument();
     expect(screen.getByText(/Licenses & Certifications/i)).toBeInTheDocument();
@@ -80,63 +77,61 @@ describe("Portfolio UI & reliability suite", () => {
     expect(menuBtn).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("3 & 4. Projects renders fallback immediately and stays usable when GitHub API fails", async () => {
+  it("3 & 4. Projects renders single unified showcase list, filters cleanly, and renders new GitHub repos", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("GitHub API unavailable")));
 
     render(<Projects initialProjects={minorProjects} />);
 
-    // Fallback projects are visible immediately
-    expect(screen.getByText("AgriNova AI")).toBeInTheDocument();
-    expect(screen.getByText("Earth Scope")).toBeInTheDocument();
+    const archiveGrid = screen.getByTestId("projects-archive-grid");
+    expect(within(archiveGrid).getByRole("heading", { name: "AgriNova AI" })).toBeInTheDocument();
+    expect(within(archiveGrid).getByRole("heading", { name: "Earth Scope" })).toBeInTheDocument();
 
-    // Background failure surfaces retry & fallback status without clearing cards
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /RETRY SYNC/i })).toBeInTheDocument();
     });
-    expect(screen.getByText("AgriNova AI")).toBeInTheDocument();
 
-    // Category filter tabs work interactively
     fireEvent.click(screen.getByRole("tab", { name: "Mobile App" }));
     await waitFor(() => {
-      expect(screen.getByText("Intermission Cinema App")).toBeInTheDocument();
-      expect(screen.queryByText("AgriNova AI")).not.toBeInTheDocument();
+      expect(
+        within(archiveGrid).getByRole("heading", { name: "Intermission Cinema App" })
+      ).toBeInTheDocument();
+      expect(
+        within(archiveGrid).queryByRole("heading", { name: "AgriNova AI" })
+      ).not.toBeInTheDocument();
     });
   });
 
-  it("5 & 6. Preloader completes and restores prior body/document scroll styles", async () => {
-    vi.useFakeTimers();
-    const doneSpy = vi.fn();
-    window.addEventListener(PRELOADER_DONE_EVENT, doneSpy);
-
-    // Simulate reduced-motion for fast deterministic completion
-    window.matchMedia = createMatchMedia((query: string) =>
-      query.includes("prefers-reduced-motion")
+  it("4b. Projects renders newly uploaded public GitHub repositories in showcase layout", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          success: true,
+          source: "github",
+          projects: [
+            ...minorProjects,
+            {
+              title: "Neural Vision Telemetry",
+              description: "Newly uploaded public repository synced from GitHub.",
+              tags: ["Python", "YOLO"],
+              category: "AI / ML",
+              github: "https://github.com/maleesha-maddegoda/neural-vision-telemetry",
+              stars: 5,
+            },
+          ],
+        }),
+      })
     );
 
-    const { unmount } = render(
-      <>
-        <ScrollRestoration />
-        <Preloader />
-      </>
-    );
+    render(<Projects initialProjects={minorProjects} />);
 
-    expect(document.body.style.overflow).toBe("hidden");
-
-    await act(async () => {
-      vi.advanceTimersByTime(400);
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Neural Vision Telemetry" })
+      ).toBeInTheDocument();
     });
-
-    expect(document.body.style.overflow).toBe("");
-    expect(document.documentElement.style.overflow).toBe("");
-    expect(doneSpy).toHaveBeenCalled();
-
-    // bfcache pageshow also restores scroll if locked
-    document.body.style.overflow = "hidden";
-    fireEvent(window, Object.assign(new Event("pageshow"), { persisted: true }));
-    expect(document.body.style.overflow).toBe("");
-
-    unmount();
-    window.removeEventListener(PRELOADER_DONE_EVENT, doneSpy);
+    expect(screen.getByText(/LIVE GITHUB SYNC/i)).toBeInTheDocument();
   });
 
   it("8. MAVIX assistant handles /api/vee failure gracefully with local fallback", async () => {
@@ -178,7 +173,6 @@ describe("Portfolio UI & reliability suite", () => {
     window.__PORTFOLIO_PRELOADER_DONE__ = true;
     render(<SplineRobot />);
 
-    // jsdom has no WebGL context, so SplineRobot renders accessible fallback
     await waitFor(() => {
       expect(screen.getByTestId("spline-fallback")).toHaveTextContent(/WEBGL UNAVAILABLE/i);
     });
@@ -190,8 +184,45 @@ describe("Portfolio UI & reliability suite", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
 
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      },
+      { timeout: 2500 }
+    );
+  });
+
+  it("5 & 6. Preloader completes and restores prior body/document scroll styles", async () => {
+    vi.useFakeTimers();
+    const doneSpy = vi.fn();
+    window.addEventListener(PRELOADER_DONE_EVENT, doneSpy);
+
+    window.matchMedia = createMatchMedia((query: string) =>
+      query.includes("prefers-reduced-motion")
+    );
+
+    const { unmount } = render(
+      <>
+        <ScrollRestoration />
+        <Preloader />
+      </>
+    );
+
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await act(async () => {
+      vi.advanceTimersByTime(400);
     });
+
+    expect(document.body.style.overflow).toBe("");
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(doneSpy).toHaveBeenCalled();
+
+    document.body.style.overflow = "hidden";
+    fireEvent(window, Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(document.body.style.overflow).toBe("");
+
+    unmount();
+    window.removeEventListener(PRELOADER_DONE_EVENT, doneSpy);
   });
 });

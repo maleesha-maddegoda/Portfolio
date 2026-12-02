@@ -6,12 +6,12 @@ import { personalInfo } from "@/data/portfolio";
 import AlienPursuit from "@/components/AlienPursuit";
 
 const rowClass =
-  "flex items-center justify-between gap-4 py-3.5 border-b border-[rgba(183,255,69,0.2)] font-mono text-sm text-[#F5F8F4] transition-all duration-200 hover:pl-2 hover:text-[#B7FF45]";
-const rowValue = "min-w-0 font-mono text-xs text-[#AAB6AA] truncate";
+  "flex items-center justify-between gap-4 py-3.5 border-b border-[var(--border-color)] font-mono text-sm text-[var(--text-primary)] transition-all duration-200 hover:pl-2 hover:text-[var(--accent)]";
+const rowValue = "min-w-0 font-mono text-xs text-[var(--text-secondary)] truncate";
 
 const inputClass =
-  "w-full bg-[#0C130F] border border-[rgba(183,255,69,0.25)] px-4 py-3.5 text-sm font-mono text-[#F5F8F4] placeholder-[#8D9A8F] outline-none transition-all duration-200 focus:border-[#B7FF45] focus:shadow-[0_0_15px_rgba(183,255,69,0.2)]";
-const labelClass = "grid gap-1.5 font-mono text-xs text-[#AAB6AA] uppercase tracking-wider";
+  "w-full bg-[var(--surface-secondary)] border border-[var(--border-color)] px-4 py-3.5 text-sm font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none transition-all duration-200 focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]";
+const labelClass = "grid gap-1.5 font-mono text-xs text-[var(--text-secondary)] uppercase tracking-wider";
 
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -137,12 +137,12 @@ export default function Contact() {
   };
 
   return (
-    <div id="contact" className="flex flex-col bg-[#050806] text-[#F5F8F4] relative">
+    <div id="contact" className="flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] relative">
       <section className="relative w-full flex-1 flex flex-col justify-center pt-[120px] pb-[130px] overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute -right-[250px] -bottom-[250px] w-[700px] h-[700px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(183,255,69,0.12), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, var(--glow-subtle), transparent 70%)" }}
         />
 
         <div className="wrap relative z-10">
@@ -154,19 +154,19 @@ export default function Contact() {
             transition={{ duration: 0.55 }}
           >
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-1.5 h-1.5 bg-[#B7FF45] shadow-[0_0_8px_#B7FF45]" />
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#B7FF45]">
+              <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+              <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--accent)] font-semibold">
                 TRANSMISSION_FREQUENCY::OPEN
               </span>
-              <span className="h-px w-12 bg-[#B7FF45]/30 ml-2" />
+              <span className="h-px w-12 bg-[var(--border-color)] ml-2" />
             </div>
 
-            <h2 className="font-heading text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.92] tracking-[-0.04em] font-extrabold uppercase mb-4">
+            <h2 className="font-heading text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.92] tracking-[-0.04em] font-extrabold uppercase mb-4 text-[var(--text-primary)]">
               LET&apos;S BUILD SOMETHING{" "}
-              <span className="text-[#B7FF45] block sm:inline">FROM THE FUTURE.</span>
+              <span className="text-[var(--accent)] block sm:inline">FROM THE FUTURE.</span>
             </h2>
 
-            <p className="font-mono text-sm text-[#AAB6AA] max-w-xl">
+            <p className="font-mono text-sm text-[var(--text-secondary)] max-w-xl">
               Open communication channel. Transmit your message, proposal, or inquiry directly into the terminal console.
             </p>
           </motion.div>
@@ -178,35 +178,35 @@ export default function Contact() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="bg-[#0C130F] p-8 border border-[rgba(183,255,69,0.2)] relative shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+              className="bg-[var(--surface-primary)] p-8 border border-[var(--border-color)] relative shadow-[var(--shadow-card)]"
             >
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]" />
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--accent)]" />
+              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--accent)]" />
 
-              <div className="font-mono text-xs uppercase tracking-widest text-[#B7FF45] mb-4 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B7FF45] animate-ping" />
+              <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)] mb-4 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-ping" aria-hidden="true" />
                 <span>TERMINAL_TELEMETRY</span>
               </div>
 
-              <p className="text-[#AAB6AA] text-sm leading-relaxed mb-4">
-                I am currently seeking internship roles in <strong className="text-[#F5F8F4]">Artificial Intelligence</strong>, <strong className="text-[#F5F8F4]">Machine Learning</strong>, and <strong className="text-[#F5F8F4]">Full-Stack Engineering</strong>.
+              <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-4">
+                I am currently seeking internship roles in <strong className="text-[var(--text-primary)]">Artificial Intelligence</strong>, <strong className="text-[var(--text-primary)]">Machine Learning</strong>, and <strong className="text-[var(--text-primary)]">Full-Stack Engineering</strong>.
               </p>
 
-              <p className="text-[#AAB6AA] text-sm leading-relaxed mb-8">
+              <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-8">
                 Whether you have an opportunity, a technical collaboration, or want to discuss machine learning architectures — frequency channels are open.
               </p>
 
-              <div className="border-t border-[rgba(183,255,69,0.2)]">
+              <div className="border-t border-[var(--border-color)]">
                 <button
                   type="button"
                   onClick={copyEmail}
                   title="Copy email to clipboard"
                   className={`${rowClass} w-full text-left`}
                 >
-                  <span className="text-[#B7FF45] font-semibold">EMAIL</span>
+                  <span className="text-[var(--accent)] font-semibold">EMAIL</span>
                   <span className={rowValue}>
                     {copied ? (
-                      <span className="text-[#B7FF45] font-bold">COPIED TO CLIPBOARD ◈</span>
+                      <span className="text-[var(--accent)] font-bold">COPIED TO CLIPBOARD ◈</span>
                     ) : (
                       `${personalInfo.email} ⧉`
                     )}
@@ -219,7 +219,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[#B7FF45] font-semibold">GITHUB</span>
+                  <span className="text-[var(--accent)] font-semibold">GITHUB</span>
                   <span className={rowValue}>{displayUrl(personalInfo.github)} <span className="arrow-nudge">↗</span></span>
                 </a>
 
@@ -229,7 +229,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[#B7FF45] font-semibold">LINKEDIN</span>
+                  <span className="text-[var(--accent)] font-semibold">LINKEDIN</span>
                   <span className={rowValue}>{displayUrl(personalInfo.linkedin)} <span className="arrow-nudge">↗</span></span>
                 </a>
 
@@ -239,7 +239,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[#B7FF45] font-semibold">RESUME / CV</span>
+                  <span className="text-[var(--accent)] font-semibold">RESUME / CV</span>
                   <span className={rowValue}>PDF_DOWNLOAD ↓</span>
                 </a>
               </div>
@@ -249,21 +249,20 @@ export default function Contact() {
             <motion.form
               onSubmit={handleSubmit}
               noValidate
-              className="bg-[#0C130F] p-8 border border-[rgba(183,255,69,0.2)] relative shadow-[0_10px_30px_rgba(0,0,0,0.5)] grid gap-4"
+              className="bg-[var(--surface-primary)] p-8 border border-[var(--border-color)] relative shadow-[var(--shadow-card)] grid gap-4"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]" />
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--accent)]" />
+              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--accent)]" />
 
-              <div className="font-mono text-xs uppercase tracking-widest text-[#B7FF45] mb-2 flex items-center gap-2">
+              <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)] mb-2 flex items-center gap-2">
                 <span>&gt;</span>
                 <span>COMMS_TRANSMITTER</span>
               </div>
 
-              {/* Honeypot anti-spam field */}
               <input
                 type="text"
                 name="bot_field"
@@ -327,15 +326,15 @@ export default function Contact() {
                   aria-live="polite"
                   className={`p-3 border font-mono text-xs leading-relaxed ${
                     status === "error"
-                      ? "border-red-400/60 bg-red-950/30 text-red-200"
-                      : "border-[#B7FF45]/60 bg-[#101812] text-[#D4FFAD]"
+                      ? "border-[var(--status-error-border)] bg-[var(--status-error-bg)] text-[var(--status-error-text)]"
+                      : "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]"
                   }`}
                 >
                   <p>{feedback}</p>
                   {status === "error" && (
                     <a
                       href={`mailto:${personalInfo.email}`}
-                      className="inline-block mt-1.5 text-[#B7FF45] underline font-bold"
+                      className="inline-block mt-1.5 text-[var(--accent)] underline font-bold"
                     >
                       Send directly to {personalInfo.email} ↗
                     </a>
@@ -346,7 +345,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="mt-2 inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#B7FF45] text-[#050806] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[#8CFF72] hover:shadow-[0_0_24px_rgba(183,255,69,0.5)] transition-all duration-200 disabled:opacity-50"
+                className="mt-2 inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200 disabled:opacity-50"
               >
                 {status === "sending" ? (
                   <span>ENCRYPTING &amp; TRANSMITTING...</span>
@@ -374,16 +373,16 @@ export default function Contact() {
 
       <AlienPursuit />
 
-      <footer className="border-t border-[rgba(183,255,69,0.18)] bg-[#050806] text-[#AAB6AA] py-6 font-mono text-xs">
+      <footer className="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] py-6 font-mono text-xs">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 bg-[#B7FF45] rounded-full" />
+            <span className="w-1.5 h-1.5 bg-[var(--accent)] rounded-full" aria-hidden="true" />
             <span>SYSTEM STATUS: OPERATIONAL</span>
-            <span className="text-white/20">{"//"}</span>
-            <span>ENGINEERED BY <strong className="text-[#B7FF45] font-semibold">{personalInfo.name.toUpperCase()}</strong></span>
+            <span className="text-[var(--text-muted)]">{"//"}</span>
+            <span>ENGINEERED BY <strong className="text-[var(--accent)] font-semibold">{personalInfo.name.toUpperCase()}</strong></span>
           </p>
 
-          <p className="text-[#8D9A8F]">© {new Date().getFullYear()} · ALL RIGHTS RESERVED</p>
+          <p className="text-[var(--text-secondary)]">© {new Date().getFullYear()} · ALL RIGHTS RESERVED</p>
 
           <a
             href="#home"
@@ -391,7 +390,7 @@ export default function Contact() {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="inline-flex items-center gap-2 text-[#F5F8F4] hover:text-[#B7FF45] transition-colors"
+            className="inline-flex items-center gap-2 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
           >
             <span>RETURN TO TOP</span>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

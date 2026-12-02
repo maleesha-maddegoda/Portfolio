@@ -49,8 +49,8 @@ function VeeFigure() {
         <Grad id="vee-g-cone" a="--vee-cone" b="--vee-cone-2" />
         <Grad id="vee-g-tip" a="--vee-tip-o" b="--vee-tip-i" />
         <linearGradient id="vee-g-visor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#010612" />
-          <stop offset="1" stopColor="#0a1a3c" />
+          <stop offset="0" className="vee-stop" style={{ stopColor: "var(--vee-visor-top)" }} />
+          <stop offset="1" className="vee-stop" style={{ stopColor: "var(--vee-visor-bot)" }} />
         </linearGradient>
         <radialGradient id="vee-g-pool" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" className="vee-stop" style={{ stopColor: "var(--vee-pool)" }} />
@@ -149,34 +149,34 @@ function VeeFigure() {
   );
 }
 
-/** Tiny static MAVIX mark (alien green) for the chat header */
+/** Tiny static MAVIX mark synced to active theme CSS variables */
 function VeeMark() {
   return (
     <svg viewBox="12 18 96 66" className="h-9 w-11 shrink-0" aria-hidden="true">
       <defs>
         <linearGradient id="vee-m-rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#B7FF45" />
-          <stop offset="1" stopColor="#101812" />
+          <stop offset="0" style={{ stopColor: "var(--vee-rim-a)" }} />
+          <stop offset="1" style={{ stopColor: "var(--vee-rim-b)" }} />
         </linearGradient>
         <linearGradient id="vee-m-face" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#101812" />
-          <stop offset="1" stopColor="#050806" />
+          <stop offset="0" style={{ stopColor: "var(--vee-body)" }} />
+          <stop offset="1" style={{ stopColor: "var(--vee-body-2)" }} />
         </linearGradient>
         <linearGradient id="vee-m-ear" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#D4FFAD" />
-          <stop offset="1" stopColor="#B7FF45" />
+          <stop offset="0" style={{ stopColor: "var(--vee-trim)" }} />
+          <stop offset="1" style={{ stopColor: "var(--vee-trim-2)" }} />
         </linearGradient>
       </defs>
       <rect x="15" y="43" width="11" height="21" rx="5.5" fill="url(#vee-m-ear)" />
-      <rect x="19.3" y="48" width="2.6" height="11" rx="1.3" fill="#050806" />
+      <rect x="19.3" y="48" width="2.6" height="11" rx="1.3" style={{ fill: "var(--vee-hi)" }} />
       <rect x="94" y="43" width="11" height="21" rx="5.5" fill="url(#vee-m-ear)" />
-      <rect x="98.1" y="48" width="2.6" height="11" rx="1.3" fill="#050806" />
+      <rect x="98.1" y="48" width="2.6" height="11" rx="1.3" style={{ fill: "var(--vee-hi)" }} />
       <path d={HEAD} fill="url(#vee-m-rim)" />
       <path d={HEAD} fill="url(#vee-m-face)" transform="translate(60 49.8) scale(0.945) translate(-60 -51)" />
-      <path d="M33 39 L40 32 H47" fill="none" stroke="#B7FF45" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="31" y="40" width="58" height="32" rx="9" fill="#050806" stroke="#B7FF45" strokeWidth="1.8" />
-      <rect x="44" y="49" width="8" height="13" rx="3.5" fill="#B7FF45" />
-      <rect x="68" y="49" width="8" height="13" rx="3.5" fill="#B7FF45" />
+      <path d="M33 39 L40 32 H47" fill="none" style={{ stroke: "var(--vee-accent)" }} strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="31" y="40" width="58" height="32" rx="9" style={{ fill: "var(--vee-visor-top)", stroke: "var(--vee-visor)" }} strokeWidth="1.8" />
+      <rect x="44" y="49" width="8" height="13" rx="3.5" style={{ fill: "var(--vee-led)" }} />
+      <rect x="68" y="49" width="8" height="13" rx="3.5" style={{ fill: "var(--vee-led)" }} />
     </svg>
   );
 }
@@ -184,19 +184,17 @@ function VeeMark() {
 function BotMessageContent({ text }: { text: string }) {
   if (!text.includes("•")) {
     return (
-      <div className="text-[0.84rem] text-[#F5F8F4] leading-relaxed whitespace-pre-line font-sans">
+      <div className="text-[0.84rem] text-[var(--text-primary)] leading-relaxed whitespace-pre-line font-sans">
         {text}
       </div>
     );
   }
 
-  // Split into sections by double line breaks (\n\n)
   const sections = text.split("\n\n").map((s) => s.trim()).filter(Boolean);
 
   return (
     <div className="w-full space-y-2.5">
       {sections.map((section, sIdx) => {
-        // Plain text / intro / outro without bullets
         if (!section.includes("•")) {
           const isHeading = section.endsWith(":") || section.endsWith("!");
           return (
@@ -204,8 +202,8 @@ function BotMessageContent({ text }: { text: string }) {
               key={sIdx}
               className={
                 isHeading
-                  ? "text-[0.76rem] font-mono font-bold uppercase tracking-wider text-[#B7FF45] border-b border-[rgba(183,255,69,0.18)] pb-1"
-                  : "text-[0.82rem] text-[#AAB6AA] leading-relaxed font-sans"
+                  ? "text-[0.76rem] font-mono font-bold uppercase tracking-wider text-[var(--accent)] border-b border-[var(--border-color)] pb-1"
+                  : "text-[0.82rem] text-[var(--text-secondary)] leading-relaxed font-sans"
               }
             >
               {section}
@@ -213,7 +211,6 @@ function BotMessageContent({ text }: { text: string }) {
           );
         }
 
-        // Section contains bullets: extract items
         const rawItems = section.split(/(?=\n•|\n\s*•|^•)/g).map((i) => i.trim()).filter(Boolean);
 
         return (
@@ -228,10 +225,10 @@ function BotMessageContent({ text }: { text: string }) {
               return (
                 <div
                   key={iIdx}
-                  className="w-full p-2.5 bg-[#101812] border-l-2 border-[#B7FF45] border-t border-r border-b border-[rgba(183,255,69,0.2)] shadow-[0_2px_8px_rgba(0,0,0,0.5)] hover:border-l-[#8CFF72] transition-colors"
+                  className="w-full p-2.5 bg-[var(--surface-primary)] border-l-2 border-l-[var(--accent)] border-t border-r border-b border-[var(--border-color)] shadow-[var(--shadow-card)] transition-colors"
                 >
-                  <div className="flex items-start gap-1.5 text-[0.83rem] font-bold text-[#F5F8F4] leading-snug font-sans">
-                    <span className="text-[#B7FF45] text-[10px] mt-0.5 select-none font-mono">◆</span>
+                  <div className="flex items-start gap-1.5 text-[0.83rem] font-bold text-[var(--text-primary)] leading-snug font-sans">
+                    <span className="text-[var(--accent)] text-[10px] mt-0.5 select-none font-mono" aria-hidden="true">◆</span>
                     <span>{title}</span>
                   </div>
                   {details.map((d, dIdx) => {
@@ -245,7 +242,7 @@ function BotMessageContent({ text }: { text: string }) {
                       <div
                         key={dIdx}
                         className={`mt-1 pl-3.5 text-[0.76rem] leading-snug ${
-                          isMeta ? "font-mono text-[#AAB6AA]" : "text-[#8CFF72] font-sans font-medium"
+                          isMeta ? "font-mono text-[var(--text-secondary)]" : "text-[var(--accent)] font-sans font-medium"
                         }`}
                       >
                         {cleanD}
@@ -550,16 +547,16 @@ export default function VeeBot() {
           id={panelId}
           role="dialog"
           aria-label="Chat with MAVIX, Maleesha's portfolio guide"
-          className="vee-panel pointer-events-auto flex w-[min(390px,calc(100vw-1.5rem))] flex-col border border-[rgba(183,255,69,0.3)] bg-[#0C130F] text-[#F5F8F4] shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+          className="vee-panel pointer-events-auto flex w-[min(390px,calc(100vw-1.5rem))] flex-col border border-[var(--border-color)] bg-[var(--surface-primary)] text-[var(--text-primary)] shadow-[var(--shadow-card)]"
           style={{ maxHeight: `min(560px, calc(100svh - ${lift + 195}px))` }}
         >
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-[rgba(183,255,69,0.18)] px-4 py-3 bg-[#050806]">
+          <div className="flex items-center gap-3 border-b border-[var(--border-color)] px-4 py-3 bg-[var(--bg-secondary)]">
             <VeeMark />
             <div className="min-w-0 flex-1">
-              <p className="text-[0.95rem] font-mono font-bold leading-tight text-[#F5F8F4]">MAVIX // AI Companion</p>
-              <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[0.72rem] leading-tight text-[#AAB6AA]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#B7FF45] animate-ping" aria-hidden="true" />
+              <p className="text-[0.95rem] font-mono font-bold leading-tight text-[var(--text-primary)]">MAVIX // AI Companion</p>
+              <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[0.72rem] leading-tight text-[var(--text-secondary)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-ping" aria-hidden="true" />
                 Telemetry guide · Neural assistant
               </p>
             </div>
@@ -570,7 +567,7 @@ export default function VeeBot() {
                 botRef.current?.focus();
               }}
               aria-label="Close chat"
-              className="grid h-8 w-8 place-items-center border border-[rgba(183,255,69,0.25)] text-[#AAB6AA] transition-colors hover:border-[#B7FF45] hover:text-[#B7FF45]"
+              className="grid h-8 w-8 place-items-center border border-[var(--border-color)] bg-[var(--surface-primary)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -583,11 +580,11 @@ export default function VeeBot() {
             {messages.map((m) => (
               <div key={m.id} className={m.from === "you" ? "flex justify-end w-full" : "flex flex-col items-start gap-2 w-full"}>
                 {m.from === "you" ? (
-                  <div className="max-w-[85%] px-3.5 py-1.5 text-xs font-mono font-bold bg-[#B7FF45] text-[#050806] border border-[#B7FF45] shadow-[0_0_12px_rgba(183,255,69,0.25)]">
+                  <div className="max-w-[85%] px-3.5 py-1.5 text-xs font-mono font-bold bg-[var(--accent)] text-[var(--accent-contrast)] border border-[var(--accent)]">
                     {m.text}
                   </div>
                 ) : (
-                  <div className="w-full p-3.5 border border-[rgba(183,255,69,0.22)] bg-[#050806] text-[#F5F8F4] shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
+                  <div className="w-full p-3.5 border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                     <BotMessageContent text={m.text} />
                   </div>
                 )}
@@ -599,7 +596,7 @@ export default function VeeBot() {
                           key={a.label}
                           type="button"
                           onClick={() => runAction(a)}
-                          className="border border-[#B7FF45]/60 bg-[#101812] px-3.5 py-1.5 font-mono text-[0.75rem] font-bold text-[#B7FF45] transition-all hover:bg-[#B7FF45] hover:text-[#050806] shadow-[0_0_10px_rgba(183,255,69,0.15)] flex items-center gap-1"
+                          className="border border-[var(--border-accent)] bg-[var(--accent-highlight)] px-3.5 py-1.5 font-mono text-[0.75rem] font-bold text-[var(--accent)] transition-all hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] flex items-center gap-1"
                         >
                           <span>{a.label}</span>
                           <span aria-hidden="true">↓</span>
@@ -610,7 +607,7 @@ export default function VeeBot() {
                           href={a.href}
                           target={a.href.startsWith("mailto:") ? undefined : "_blank"}
                           rel="noopener noreferrer"
-                          className="border border-[#B7FF45]/60 bg-[#101812] px-3.5 py-1.5 font-mono text-[0.75rem] font-bold text-[#B7FF45] transition-all hover:bg-[#B7FF45] hover:text-[#050806] shadow-[0_0_10px_rgba(183,255,69,0.15)] flex items-center gap-1"
+                          className="border border-[var(--border-accent)] bg-[var(--accent-highlight)] px-3.5 py-1.5 font-mono text-[0.75rem] font-bold text-[var(--accent)] transition-all hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] flex items-center gap-1"
                         >
                           <span>{a.label}</span>
                           <span className="arrow-nudge" aria-hidden="true">↗</span>
@@ -622,14 +619,16 @@ export default function VeeBot() {
               </div>
             ))}
             {typing && (
-              <p className="vee-typing flex w-fit gap-1.5 border border-[#B7FF45]/20 bg-[#050806] px-3.5 py-3" aria-label="MAVIX is typing">
-                <span /> <span /> <span />
+              <p className="vee-typing flex w-fit gap-1.5 border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3.5 py-3" aria-label="MAVIX is typing">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
               </p>
             )}
           </div>
 
           {/* Suggestions + input */}
-          <div className="border-t border-[rgba(183,255,69,0.18)] px-4 pb-4 pt-3 bg-[#050806]">
+          <div className="border-t border-[var(--border-color)] px-4 pb-4 pt-3 bg-[var(--bg-secondary)]">
             <div className="mb-3 flex flex-wrap gap-1.5">
               {veeChips(section).map((c) => (
                 <button
@@ -637,7 +636,7 @@ export default function VeeBot() {
                   type="button"
                   onClick={() => send(c)}
                   disabled={typing}
-                  className="border border-[rgba(183,255,69,0.25)] bg-[#0C130F] px-2.5 py-1 font-mono text-[0.72rem] font-medium text-[#AAB6AA] transition-colors hover:border-[#B7FF45] hover:text-[#B7FF45] disabled:opacity-50"
+                  className="border border-[var(--border-color)] bg-[var(--surface-primary)] px-2.5 py-1 font-mono text-[0.72rem] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
                 >
                   {c}
                 </button>
@@ -655,13 +654,13 @@ export default function VeeBot() {
                 placeholder="Ask about projects, neural models…"
                 autoComplete="off"
                 maxLength={160}
-                className="min-w-0 flex-1 border border-[rgba(183,255,69,0.25)] bg-[#0C130F] px-3 py-2 text-[0.85rem] font-mono text-[#F5F8F4] placeholder:text-[#778379] focus:border-[#B7FF45] focus:outline-none"
+                className="min-w-0 flex-1 border border-[var(--border-color)] bg-[var(--surface-primary)] px-3 py-2 text-[0.85rem] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || typing}
                 aria-label="Send"
-                className="grid w-11 place-items-center bg-[#B7FF45] text-[#050806] font-bold transition-all hover:bg-[#8CFF72] hover:shadow-[0_0_10px_rgba(183,255,69,0.4)] disabled:opacity-40"
+                className="grid w-11 place-items-center bg-[var(--accent)] text-[var(--accent-contrast)] font-bold transition-all hover:bg-[var(--accent-secondary)] disabled:opacity-40"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
@@ -674,10 +673,9 @@ export default function VeeBot() {
 
       {/* ── MAVIX Avatar ── */}
       <div className="group relative">
-        {/* One-time hello, or a hover / focus tip */}
         {!open && (
           <span
-            className={`vee-bubble pointer-events-none absolute bottom-[62%] right-[88%] whitespace-nowrap border border-[rgba(183,255,69,0.3)] bg-[#0C130F]/95 px-3.5 py-2 font-mono text-[0.78rem] font-medium text-[#F5F8F4] shadow-[0_10px_25px_rgba(0,0,0,0.8)] transition-opacity duration-200 ${
+            className={`vee-bubble pointer-events-none absolute bottom-[62%] right-[88%] whitespace-nowrap border border-[var(--border-color)] bg-[var(--surface-primary)]/95 px-3.5 py-2 font-mono text-[0.78rem] font-medium text-[var(--text-primary)] shadow-[var(--shadow-card)] transition-opacity duration-200 ${
               intro ? "vee-bubble--intro opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
             }`}
             aria-hidden="true"

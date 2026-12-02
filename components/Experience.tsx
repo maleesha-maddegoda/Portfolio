@@ -14,12 +14,11 @@ export default function Experience() {
       />
 
       <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-12">
-
         {/* ── Industry Experience / Active Mission ── */}
         <div className="lg:sticky lg:top-[100px] self-start">
           <div className="flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-1.5 bg-[#B7FF45]" />
-            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#B7FF45]">
+            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
               ACTIVE_MISSION_BROADCAST
             </h3>
           </div>
@@ -32,39 +31,38 @@ export default function Experience() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.6 }}
-                className="bg-[#0C130F] border border-[rgba(183,255,69,0.35)] p-7 md:p-9 relative shadow-[0_0_30px_rgba(0,0,0,0.6)]"
+                className="bg-[var(--surface-primary)] border border-[var(--border-color)] p-7 md:p-9 relative shadow-[var(--shadow-card)]"
               >
-                {/* Corner indicators */}
-                <div className="absolute top-2 left-2 w-2.5 h-2.5 border-t-2 border-l-2 border-[#B7FF45]" />
-                <div className="absolute top-2 right-2 w-2.5 h-2.5 border-t-2 border-r-2 border-[#B7FF45]" />
-                <div className="absolute bottom-2 left-2 w-2.5 h-2.5 border-b-2 border-l-2 border-[#B7FF45]" />
-                <div className="absolute bottom-2 right-2 w-2.5 h-2.5 border-b-2 border-r-2 border-[#B7FF45]" />
+                <div className="absolute top-2 left-2 w-2.5 h-2.5 border-t-2 border-l-2 border-[var(--accent)]" />
+                <div className="absolute top-2 right-2 w-2.5 h-2.5 border-t-2 border-r-2 border-[var(--accent)]" />
+                <div className="absolute bottom-2 left-2 w-2.5 h-2.5 border-b-2 border-l-2 border-[var(--accent)]" />
+                <div className="absolute bottom-2 right-2 w-2.5 h-2.5 border-b-2 border-r-2 border-[var(--accent)]" />
 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="inline-block font-mono text-[0.72rem] bg-[#101812] border border-[#B7FF45]/30 text-[#B7FF45] px-2.5 py-1">
+                  <span className="inline-block font-mono text-[0.72rem] font-semibold bg-[var(--accent-highlight)] border border-[var(--border-color)] text-[var(--accent)] px-2.5 py-1">
                     {item.period}
                   </span>
                   {item.type === "seeking" && (
-                    <span className="flex items-center gap-1.5 font-mono text-[0.7rem] text-[#B7FF45] tracking-widest">
-                      <span className="relative flex h-2 w-2">
-                        <span className="absolute inset-0 rounded-full bg-[#B7FF45] opacity-75 animate-ping" />
-                        <span className="relative h-2 w-2 rounded-full bg-[#B7FF45]" />
+                    <span className="flex items-center gap-1.5 font-mono text-[0.7rem] font-semibold text-[var(--accent)] tracking-widest">
+                      <span className="relative flex h-2 w-2" aria-hidden="true">
+                        <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-75 animate-ping" />
+                        <span className="relative h-2 w-2 rounded-full bg-[var(--accent)]" />
                       </span>
                       SEEKING ROLE
                     </span>
                   )}
                 </div>
 
-                <h4 className="font-heading text-2xl font-bold text-[#F5F8F4] mb-2">{item.role}</h4>
-                <p className="font-mono text-sm text-[#AAB6AA] mb-4">
+                <h4 className="font-heading text-2xl font-bold text-[var(--text-primary)] mb-2">{item.role}</h4>
+                <p className="font-mono text-sm text-[var(--text-secondary)] mb-4">
                   {item.company}
                 </p>
-                <p className="text-sm text-[#AAB6AA] mb-6 leading-relaxed">{item.description}</p>
+                <p className="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">{item.description}</p>
 
-                <ul className="mb-6 space-y-2.5 border-t border-[rgba(183,255,69,0.15)] pt-4">
+                <ul className="mb-6 space-y-2.5 border-t border-[var(--border-color)] pt-4">
                   {item.bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-2 text-sm text-[#F5F8F4] leading-relaxed">
-                      <span className="text-[#B7FF45] text-xs mt-1">◈</span>
+                    <li key={bullet} className="flex items-start gap-2 text-sm text-[var(--text-primary)] leading-relaxed">
+                      <span className="text-[var(--accent)] text-xs mt-1" aria-hidden="true">◈</span>
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -74,7 +72,7 @@ export default function Experience() {
                   {item.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="font-mono text-xs px-2.5 py-1 bg-[#101812] border border-[rgba(183,255,69,0.25)] text-[#D4FFAD]"
+                      className="font-mono text-xs px-2.5 py-1 bg-[var(--accent-highlight)] border border-[var(--border-color)] text-[var(--accent)] font-medium"
                     >
                       {tag}
                     </span>
@@ -85,16 +83,16 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* ── Academic Journey (Spacecraft Flight Log) ── */}
+        {/* ── Academic Journey ── */}
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <span className="w-1.5 h-1.5 bg-[#B7FF45]" />
-            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#B7FF45]">
+            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
               TRAJECTORY_LOG::ACADEMIC
             </h3>
           </div>
 
-          <div className="border-t border-[rgba(183,255,69,0.2)]">
+          <div className="border-t border-[var(--border-color)]">
             {education.map((item, i) => (
               <motion.div
                 key={item.degree}
@@ -102,13 +100,12 @@ export default function Experience() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="grid md:grid-cols-[140px_1fr] gap-4 md:gap-6 py-8 border-b border-[rgba(183,255,69,0.15)] group"
+                className="grid md:grid-cols-[140px_1fr] gap-4 md:gap-6 py-8 border-b border-[var(--border-color)] group"
               >
-                {/* Period & Crest */}
                 <div className="flex flex-col items-start gap-3">
-                  <span className="font-mono text-xs font-bold text-[#B7FF45] tracking-wider">{item.period}</span>
+                  <span className="font-mono text-xs font-bold text-[var(--accent)] tracking-wider">{item.period}</span>
                   {item.logo && (
-                    <div className="p-2 bg-[#0C130F] border border-[rgba(183,255,69,0.2)] rounded">
+                    <div className="p-2 bg-[var(--surface-primary)] border border-[var(--border-color)] rounded shadow-[var(--shadow-card)]">
                       <Image
                         src={item.logo}
                         alt=""
@@ -121,19 +118,18 @@ export default function Experience() {
                   )}
                 </div>
 
-                {/* Details */}
                 <div>
-                  <h4 className="font-heading text-xl font-bold text-[#F5F8F4] group-hover:text-[#B7FF45] transition-colors">
+                  <h4 className="font-heading text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                     {item.degree}
                   </h4>
-                  <p className="font-mono text-xs text-[#8CFF72] mt-1 mb-2.5">{item.institution}</p>
-                  <p className="text-sm text-[#AAB6AA] leading-relaxed">{item.description}</p>
+                  <p className="font-mono text-xs text-[var(--accent)] font-semibold mt-1 mb-2.5">{item.institution}</p>
+                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{item.description}</p>
 
                   <div className="flex flex-wrap gap-2 mt-4">
                     {item.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="font-mono text-[0.72rem] px-2.5 py-1 border border-[rgba(183,255,69,0.2)] text-[#AAB6AA] bg-[#0C130F] transition-all hover:border-[#B7FF45] hover:text-[#B7FF45]"
+                        className="font-mono text-[0.72rem] px-2.5 py-1 border border-[var(--border-color)] text-[var(--text-secondary)] bg-[var(--surface-primary)] transition-all hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       >
                         {tag}
                       </span>

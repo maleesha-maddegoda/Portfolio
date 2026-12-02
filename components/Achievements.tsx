@@ -43,7 +43,7 @@ function CertificateViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${item.title} certificate`}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#050806]/95 backdrop-blur-md p-4 sm:p-10"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay-bg)] backdrop-blur-md p-4 sm:p-10"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -55,7 +55,7 @@ function CertificateViewer({
         type="button"
         onClick={onClose}
         aria-label="Close certificate"
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 flex items-center justify-center border border-[#B7FF45] bg-[#0C130F] text-[#B7FF45] font-mono text-lg hover:bg-[#B7FF45] hover:text-[#050806] transition-colors"
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-11 h-11 flex items-center justify-center border border-[var(--accent)] bg-[var(--surface-primary)] text-[var(--accent)] font-mono text-lg hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors shadow-[var(--shadow-card)]"
       >
         ✕
       </button>
@@ -63,11 +63,11 @@ function CertificateViewer({
         className="max-w-5xl w-full"
         initial={{ scale: 0.96, y: 10 }}
         animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.96, y: 10 }}
+        transition={{ duration: 0.15 }}
         onClick={(e) => e.stopPropagation()}
       >
         {item.certificate && (
-          <div className="relative w-full h-[72vh] max-h-[80vh] bg-[#0C130F] border border-[rgba(183,255,69,0.3)] shadow-[0_0_40px_rgba(183,255,69,0.2)]">
+          <div className="relative w-full h-[72vh] max-h-[80vh] bg-[var(--surface-primary)] border border-[var(--border-color)] shadow-[var(--shadow-card)]">
             <Image
               src={item.certificate}
               alt={`${item.title} certificate`}
@@ -77,7 +77,7 @@ function CertificateViewer({
             />
           </div>
         )}
-        <figcaption className="mt-3 font-mono text-xs text-[#AAB6AA] text-center">
+        <figcaption className="mt-3 font-mono text-xs text-[var(--text-secondary)] text-center">
           {[item.title, item.organizer, item.date].filter(Boolean).join(" · ")}
         </figcaption>
       </motion.figure>
@@ -103,27 +103,27 @@ export default function Achievements() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, ease: "easeOut", delay: i * 0.1 }}
-            className="group flex flex-col p-6 sm:p-7 border border-[rgba(183,255,69,0.2)] bg-[#0C130F] transition-all duration-300 hover:border-[#B7FF45] hover:shadow-[0_0_28px_rgba(183,255,69,0.22)] hover:-translate-y-1 relative"
+            className="group flex flex-col p-6 sm:p-7 border border-[var(--border-color)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--accent)] hover:-translate-y-1 relative"
           >
-            <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]/50 group-hover:border-[#B7FF45]" />
-            <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]/50 group-hover:border-[#B7FF45]" />
+            <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
+            <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="px-3 py-1 bg-[#101812] border border-[#B7FF45]/40 text-[#B7FF45] font-mono text-xs font-bold uppercase tracking-wider">
+              <span className="px-3 py-1 bg-[var(--accent-highlight)] border border-[var(--border-color)] text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider">
                 {item.result}
               </span>
               {item.date && (
-                <span className="font-mono text-xs text-[#8D9A8F]">{item.date}</span>
+                <span className="font-mono text-xs text-[var(--text-secondary)]">{item.date}</span>
               )}
             </div>
 
-            <h3 className="mt-4 font-heading text-xl font-bold text-[#F5F8F4] group-hover:text-[#B7FF45] transition-colors leading-snug">
+            <h3 className="mt-4 font-heading text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug">
               {item.title}
             </h3>
 
-            <p className="mt-1.5 font-mono text-xs text-[#8CFF72]">
+            <p className="mt-1.5 font-mono text-xs text-[var(--accent)] font-semibold">
               {item.organizer}
-              {item.team && <span className="text-[#AAB6AA]"> · Team: {item.team}</span>}
+              {item.team && <span className="text-[var(--text-secondary)] font-normal"> · Team: {item.team}</span>}
             </p>
 
             {item.certificate && (
@@ -131,7 +131,7 @@ export default function Achievements() {
                 type="button"
                 onClick={() => setViewing(item)}
                 aria-label={`Enlarge ${item.title} certificate`}
-                className="mt-5 w-full h-60 sm:h-64 md:h-72 border border-[rgba(183,255,69,0.25)] bg-[#050806] p-2 flex items-center justify-center overflow-hidden cursor-pointer group/cert relative shadow-[inset_0_0_24px_rgba(0,0,0,0.85)] hover:border-[#B7FF45] transition-all duration-300 text-left"
+                className="mt-5 w-full h-60 sm:h-64 md:h-72 border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 flex items-center justify-center overflow-hidden cursor-pointer group/cert relative hover:border-[var(--accent)] transition-all duration-300 text-left"
               >
                 <div className="relative w-full h-full">
                   <Image
@@ -143,14 +143,14 @@ export default function Achievements() {
                   />
                 </div>
 
-                <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[#B7FF45]/70" />
-                <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[#B7FF45]/70" />
-                <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[#B7FF45]/70" />
-                <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[#B7FF45]/70" />
+                <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[var(--border-accent)]" />
+                <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[var(--border-accent)]" />
+                <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[var(--border-accent)]" />
+                <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[var(--border-accent)]" />
 
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#050806]/90 border border-[#B7FF45] text-[#B7FF45] font-mono text-[10px] tracking-wider uppercase opacity-0 group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[0_0_12px_rgba(183,255,69,0.3)]"
+                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[var(--surface-primary)]/95 border border-[var(--accent)] text-[var(--accent)] font-mono text-[10px] font-bold tracking-wider uppercase opacity-0 group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[var(--shadow-card)]"
                 >
                   <span>CLICK TO EXPAND</span>
                   <span>⤢</span>
@@ -158,15 +158,15 @@ export default function Achievements() {
               </button>
             )}
 
-            <p className="mt-5 text-sm leading-relaxed text-[#AAB6AA]">{item.description}</p>
+            <p className="mt-5 text-sm leading-relaxed text-[var(--text-secondary)]">{item.description}</p>
 
             {(Boolean(item.certificate) || (item.links?.length ?? 0) > 0) && (
-              <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/5">
+              <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line-soft)]">
                 {item.certificate && (
                   <button
                     type="button"
                     onClick={() => setViewing(item)}
-                    className="inline-flex items-center gap-2 px-4 py-2 border border-[#B7FF45] bg-[#101812] text-[#B7FF45] hover:bg-[#B7FF45] hover:text-[#050806] font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 shadow-[0_0_14px_rgba(183,255,69,0.15)] hover:shadow-[0_0_22px_rgba(183,255,69,0.4)]"
+                    className="inline-flex items-center gap-2 px-4 py-2 border border-[var(--accent)] bg-[var(--surface-secondary)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200"
                     aria-label={`View ${item.title} credentials`}
                   >
                     <span>VIEW CREDENTIALS</span>
@@ -181,7 +181,7 @@ export default function Achievements() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#B7FF45] hover:text-[#F5F8F4] transition-colors"
+                        className="text-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
                       >
                         {link.label} <span className="arrow-nudge">↗</span>
                       </a>

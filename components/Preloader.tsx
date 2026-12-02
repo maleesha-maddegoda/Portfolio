@@ -173,6 +173,10 @@ export default function Preloader() {
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const particleRgb = isLight ? "57,122,50" : "163,232,135";
+    const nodeHalo = isLight ? "rgba(77,145,64,0.22)" : "rgba(163,232,135,0.28)";
+    const nodeCore = isLight ? "#397A32" : "#A3E887";
     let W = 0;
     let H = 0;
     let nodes: Node[] = [];
@@ -300,7 +304,7 @@ export default function Preloader() {
             if (Math.abs(dx) > linkDist || Math.abs(dy) > linkDist) continue;
             const d = Math.hypot(dx, dy);
             if (d > linkDist) continue;
-            ctx.strokeStyle = `rgba(183,255,69,${0.12 + (1 - d / linkDist) * 0.5})`;
+            ctx.strokeStyle = `rgba(${particleRgb},${0.12 + (1 - d / linkDist) * 0.45})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -309,11 +313,11 @@ export default function Preloader() {
         }
 
         for (const n of nodes) {
-          ctx.fillStyle = "rgba(183,255,69,0.30)";
+          ctx.fillStyle = nodeHalo;
           ctx.beginPath();
           ctx.arc(n.x, n.y, 4.5 * dpr, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#B7FF45";
+          ctx.fillStyle = nodeCore;
           ctx.beginPath();
           ctx.arc(n.x, n.y, 1.8 * dpr, 0, Math.PI * 2);
           ctx.fill();
@@ -347,7 +351,7 @@ export default function Preloader() {
       {!done && (
         <motion.div
           data-testid="preloader"
-          className="fixed inset-0 z-[9999] overflow-hidden bg-[#050806] text-[#F5F8F4]"
+          className="fixed inset-0 z-[9999] overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0.15 : 0.35, ease: EASE_OUT }}
@@ -361,7 +365,7 @@ export default function Preloader() {
             className="absolute inset-0"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(183,255,69,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(183,255,69,0.05) 1px, transparent 1px)",
+                "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)",
               backgroundSize: "64px 64px",
               maskImage: "radial-gradient(ellipse at 50% 46%, #000 25%, transparent 72%)",
               WebkitMaskImage: "radial-gradient(ellipse at 50% 46%, #000 25%, transparent 72%)",
@@ -372,7 +376,7 @@ export default function Preloader() {
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 55% 45% at 50% 46%, rgba(183,255,69,0.18), transparent 70%)",
+                "radial-gradient(ellipse 55% 45% at 50% 46%, var(--glow-subtle), transparent 70%)",
             }}
           />
 
@@ -385,7 +389,7 @@ export default function Preloader() {
             >
               <span className="block overflow-hidden pb-[0.04em]">
                 <motion.span
-                  className="block text-[#F5F8F4]"
+                  className="block text-[var(--text-primary)]"
                   initial={reduce ? false : { y: "105%" }}
                   animate={{ y: 0 }}
                   transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.05 }}
@@ -397,8 +401,8 @@ export default function Preloader() {
                 <motion.span
                   className="block"
                   style={{
-                    color: "#050806",
-                    WebkitTextStroke: "4px #B7FF45",
+                    color: "var(--bg-primary)",
+                    WebkitTextStroke: "3.5px var(--accent)",
                     paintOrder: "stroke fill",
                   }}
                   initial={reduce ? false : { y: "105%" }}
@@ -414,13 +418,13 @@ export default function Preloader() {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={phrase}
-                  className="absolute inset-0 font-mono text-[0.85rem] tracking-wider text-[#AAB6AA]"
+                  className="absolute inset-0 font-mono text-[0.85rem] tracking-wider text-[var(--text-secondary)]"
                   initial={{ y: 12, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -12, opacity: 0 }}
                   transition={{ duration: 0.2, ease: EASE_OUT }}
                 >
-                  <span className="text-[#B7FF45] mr-2">{"//"}</span>
+                  <span className="text-[var(--accent)] mr-2">{"//"}</span>
                   {phrase}
                 </motion.p>
               </AnimatePresence>
@@ -435,18 +439,18 @@ export default function Preloader() {
             aria-valuemax={100}
             aria-valuenow={pct}
           >
-            <div className="mb-2.5 flex items-baseline justify-between font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[#AAB6AA]">
+            <div className="mb-2.5 flex items-baseline justify-between font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
               <span className="flex items-center gap-2">
-                <span className="inline-block w-1.5 h-1.5 bg-[#B7FF45] rounded-full animate-ping" />
+                <span className="inline-block w-1.5 h-1.5 bg-[var(--accent)] rounded-full animate-ping" />
                 {status}
               </span>
-              <span className="text-[#B7FF45] font-bold">{String(pct).padStart(3, "0")}%</span>
+              <span className="text-[var(--accent)] font-bold">{String(pct).padStart(3, "0")}%</span>
             </div>
             <div className="grid grid-cols-5 gap-1.5">
               {Array.from({ length: SEGMENTS }).map((_, i) => (
-                <div key={i} className="h-[3px] bg-white/10 overflow-hidden">
+                <div key={i} className="h-[3px] bg-[var(--border-color)] overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#B7FF45] to-[#8CFF72]"
+                    className="h-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)]"
                     style={{ width: `${clamp01(progress * SEGMENTS - i) * 100}%` }}
                   />
                 </div>

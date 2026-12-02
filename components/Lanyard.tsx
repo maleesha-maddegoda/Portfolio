@@ -31,6 +31,7 @@ import {
 import { MeshLineGeometry, MeshLineMaterial } from "meshline";
 import { personalInfo } from "@/data/portfolio";
 import { isWebGLSupported, prefersReducedMotion } from "@/lib/webgl";
+import { useTheme, type Theme } from "@/components/ThemeProvider";
 
 // Register custom Three.js objects with React Three Fiber
 extend({ MeshLineGeometry, MeshLineMaterial });
@@ -64,23 +65,30 @@ function drawChamferedRect(
 }
 
 /** Draw Back Face: Executive Minimalist Cyber ID - ONLY THE NAME */
-function drawBackCanvas(canvas: HTMLCanvasElement) {
+function drawBackCanvas(canvas: HTMLCanvasElement, theme: Theme) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   const w = canvas.width;
   const h = canvas.height;
+  const isLight = theme === "light";
 
-  // 1. Deep Obsidian / Matte Gunmetal Background with subtle radial depth
+  // 1. Theme-matched Background
   const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 80, w / 2, h / 2, h * 0.7);
-  bgGrad.addColorStop(0, "#0D1610");
-  bgGrad.addColorStop(0.7, "#080D09");
-  bgGrad.addColorStop(1, "#040705");
+  if (isLight) {
+    bgGrad.addColorStop(0, "#FFFFFF");
+    bgGrad.addColorStop(0.75, "#F8FAF6");
+    bgGrad.addColorStop(1, "#EEF2EB");
+  } else {
+    bgGrad.addColorStop(0, "#111811");
+    bgGrad.addColorStop(0.7, "#0D120E");
+    bgGrad.addColorStop(1, "#080B09");
+  }
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
   // 2. Subtle Micro-Grid Security Texture
-  ctx.strokeStyle = "rgba(163, 230, 53, 0.035)";
+  ctx.strokeStyle = isLight ? "rgba(57, 122, 50, 0.05)" : "rgba(163, 232, 135, 0.04)";
   ctx.lineWidth = 1;
   const gridSize = 32;
   for (let x = 0; x < w; x += gridSize) {
@@ -96,24 +104,26 @@ function drawBackCanvas(canvas: HTMLCanvasElement) {
     ctx.stroke();
   }
 
-  // 3. Outer Chamfered Neon Green Cyber Rim
-  ctx.strokeStyle = "#a3e635";
+  const primaryRim = isLight ? "#397A32" : "#A3E887";
+
+  // 3. Outer Chamfered Rim
+  ctx.strokeStyle = primaryRim;
   ctx.lineWidth = 10;
-  ctx.shadowColor = "rgba(163, 230, 53, 0.5)";
-  ctx.shadowBlur = 18;
+  ctx.shadowColor = isLight ? "rgba(54, 107, 42, 0.18)" : "rgba(163, 232, 135, 0.4)";
+  ctx.shadowBlur = isLight ? 8 : 16;
   drawChamferedRect(ctx, 28, 28, w - 56, h - 56, 36);
   ctx.stroke();
   ctx.shadowBlur = 0;
 
   // 4. Inner Precision Pinstripe
-  ctx.strokeStyle = "rgba(163, 230, 53, 0.4)";
+  ctx.strokeStyle = isLight ? "#DCE5D8" : "rgba(163, 232, 135, 0.35)";
   ctx.lineWidth = 2.5;
   drawChamferedRect(ctx, 44, 44, w - 88, h - 88, 26);
   ctx.stroke();
 
   // 5. Corner Reinforcement Brackets & Tech Crosshairs
   const bracketSize = 54;
-  ctx.strokeStyle = "#a3e635";
+  ctx.strokeStyle = primaryRim;
   ctx.lineWidth = 4;
 
   // Top-Left Bracket
@@ -146,7 +156,7 @@ function drawBackCanvas(canvas: HTMLCanvasElement) {
 
   // Corner Crosshairs (+)
   const cross = (cx: number, cy: number) => {
-    ctx.strokeStyle = "rgba(163, 230, 53, 0.75)";
+    ctx.strokeStyle = isLight ? "rgba(57, 122, 50, 0.65)" : "rgba(163, 232, 135, 0.7)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(cx - 10, cy);
@@ -161,11 +171,11 @@ function drawBackCanvas(canvas: HTMLCanvasElement) {
   cross(w - 85, h - 85);
 
   // 6. Top Clip Slot Graphic Accent
-  ctx.fillStyle = "#030604";
+  ctx.fillStyle = isLight ? "#EEF2EB" : "#080B09";
   ctx.beginPath();
   ctx.roundRect(w / 2 - 95, 48, 190, 24, 12);
   ctx.fill();
-  ctx.strokeStyle = "rgba(163, 230, 53, 0.8)";
+  ctx.strokeStyle = primaryRim;
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -173,50 +183,55 @@ function drawBackCanvas(canvas: HTMLCanvasElement) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Ambient Green Glow behind hero name
-  ctx.shadowColor = "rgba(163, 230, 53, 0.75)";
-  ctx.shadowBlur = 36;
+  ctx.shadowColor = isLight ? "transparent" : "rgba(163, 232, 135, 0.45)";
+  ctx.shadowBlur = isLight ? 0 : 28;
 
-  ctx.fillStyle = "#F5F8F4";
+  ctx.fillStyle = isLight ? "#152015" : "#F4F7F2";
   ctx.font = "bold 84px system-ui, -apple-system, sans-serif";
   ctx.fillText("MALEESHA", w / 2, h / 2 - 55);
   ctx.fillText("MADDEGODA", w / 2, h / 2 + 55);
 
   // Subtle Accent Bar under the name
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = "#a3e635";
-  ctx.fillRect(w / 2 - 120, h / 2 + 130, 240, 4);
-
-  // Reset shadow
   ctx.shadowBlur = 0;
+  ctx.fillStyle = isLight ? "#397A32" : "#A3E887";
+  ctx.fillRect(w / 2 - 120, h / 2 + 130, 240, 4);
 }
 
-/** Generate Strap Repeating Texture: Bold radiant glowing light green */
-function generateStrapTexture(): THREE.CanvasTexture {
+/** Generate Strap Repeating Texture matched to active theme */
+function generateStrapTexture(theme: Theme): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
   if (!ctx) return new THREE.CanvasTexture(canvas);
+  const isLight = theme === "light";
 
   const grad = ctx.createLinearGradient(0, 0, 0, 128);
-  grad.addColorStop(0, "#84cc16");
-  grad.addColorStop(0.2, "#a3e635");
-  grad.addColorStop(0.5, "#d4ff70");
-  grad.addColorStop(0.8, "#a3e635");
-  grad.addColorStop(1, "#84cc16");
+  if (isLight) {
+    grad.addColorStop(0, "#2C6026");
+    grad.addColorStop(0.25, "#397A32");
+    grad.addColorStop(0.5, "#4D9140");
+    grad.addColorStop(0.75, "#397A32");
+    grad.addColorStop(1, "#2C6026");
+  } else {
+    grad.addColorStop(0, "#76BD63");
+    grad.addColorStop(0.25, "#A3E887");
+    grad.addColorStop(0.5, "#D6F7C8");
+    grad.addColorStop(0.75, "#A3E887");
+    grad.addColorStop(1, "#76BD63");
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 128);
 
-  ctx.fillStyle = "#f2ffd0";
+  ctx.fillStyle = isLight ? "#A3E887" : "#F4F7F2";
   ctx.fillRect(0, 0, 1024, 6);
   ctx.fillRect(0, 122, 1024, 6);
 
-  ctx.fillStyle = "rgba(6, 16, 8, 0.45)";
+  ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.25)" : "rgba(8, 11, 9, 0.45)";
   ctx.fillRect(0, 14, 1024, 2);
   ctx.fillRect(0, 112, 1024, 2);
 
-  ctx.fillStyle = "#071209";
+  ctx.fillStyle = isLight ? "#FFFFFF" : "#080B09";
   ctx.font = "bold 38px 'Courier New', monospace";
   ctx.textAlign = "center";
   ctx.fillText("MALEESHA MADDEGODA // AI & ML // SLIIT //", 512, 75);
@@ -231,12 +246,14 @@ function generateStrapTexture(): THREE.CanvasTexture {
 
 /** The 3D Physics Lanyard Band and Badge Component */
 function LanyardScene({
+  theme,
   onHoverChange,
   isDragging,
   setIsDragging,
   isFlipped,
   setIsFlipped,
 }: {
+  theme: Theme;
   onHoverChange: (hovered: boolean) => void;
   isDragging: boolean;
   setIsDragging: (dragging: boolean) => void;
@@ -269,9 +286,9 @@ function LanyardScene({
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 1480;
-    drawBackCanvas(c);
+    drawBackCanvas(c, theme);
     return c;
-  }, []);
+  }, [theme]);
 
   const backTexture = useMemo(() => {
     const tex = new THREE.CanvasTexture(backCanvas);
@@ -279,15 +296,29 @@ function LanyardScene({
     return tex;
   }, [backCanvas]);
 
-  const strapTexture = useMemo(() => generateStrapTexture(), []);
+  const strapTexture = useMemo(() => generateStrapTexture(theme), [theme]);
 
   useEffect(() => {
     return () => {
       profileTexture.dispose();
+    };
+  }, [profileTexture]);
+
+  useEffect(() => {
+    return () => {
       backTexture.dispose();
+    };
+  }, [backTexture]);
+
+  useEffect(() => {
+    return () => {
       strapTexture.dispose();
     };
-  }, [profileTexture, backTexture, strapTexture]);
+  }, [strapTexture]);
+
+  const rimColor = theme === "light" ? "#397A32" : "#A3E887";
+  const casingColor = theme === "light" ? "#FFFFFF" : "#111811";
+  const innerTrimColor = theme === "light" ? "#DCE5D8" : "#1D281F";
 
   // Top anchor positioned flush at the very top edge of canvas
   const topAnchorY = viewport.height / 2 + 0.05;
@@ -538,14 +569,14 @@ function LanyardScene({
         <CuboidCollider args={[0.04, 0.04, 0.04]} />
       </RigidBody>
 
-      {/* Outer Glowing Neon Halo for Bold Light-Green Glow */}
+      {/* Outer Glowing Neon Halo */}
       <mesh ref={glowBandRef}>
         <meshLineGeometry />
         <meshLineMaterial
           transparent
           lineWidth={0.38}
-          color="#a3e635"
-          opacity={0.45}
+          color={rimColor}
+          opacity={theme === "light" ? 0.25 : 0.42}
           depthTest={false}
         />
       </mesh>
@@ -584,41 +615,41 @@ function LanyardScene({
           onPointerOver={() => onHoverChange(true)}
           onPointerOut={() => onHoverChange(false)}
         >
-          {/* 1. OUTER GLOWING ACCENT BEZEL (Glow rim that highlights all 4 edges) */}
+          {/* 1. OUTER ACCENT BEZEL */}
           <mesh position={[0, 0, 0]}>
             <boxGeometry args={[1.86, 2.66, 0.024]} />
             <meshStandardMaterial
-              color="#a3e635"
-              emissive="#a3e635"
-              emissiveIntensity={0.65}
-              roughness={0.2}
-              metalness={0.8}
+              color={rimColor}
+              emissive={rimColor}
+              emissiveIntensity={theme === "light" ? 0.22 : 0.55}
+              roughness={0.25}
+              metalness={theme === "light" ? 0.45 : 0.8}
             />
           </mesh>
 
-          {/* 2. CHASSIS / BADGE CASING (Dark Brushed Titanium / Obsidian) */}
+          {/* 2. CHASSIS / BADGE CASING */}
           <mesh castShadow receiveShadow position={[0, 0, 0]}>
             <boxGeometry args={[1.82, 2.62, 0.034]} />
             <meshStandardMaterial
-              color="#0b130e"
-              metalness={0.88}
-              roughness={0.25}
+              color={casingColor}
+              metalness={theme === "light" ? 0.15 : 0.85}
+              roughness={theme === "light" ? 0.45 : 0.25}
             />
           </mesh>
 
-          {/* 3. FRONT PHOTO INNER BEZEL TRIM (Subtle chamfered frame around photo) */}
+          {/* 3. FRONT PHOTO INNER BEZEL TRIM */}
           <mesh position={[0, 0, 0.0175]}>
             <planeGeometry args={[1.72, 2.50]} />
-            <meshBasicMaterial color="#1a271c" side={THREE.FrontSide} />
+            <meshBasicMaterial color={innerTrimColor} side={THREE.FrontSide} />
           </mesh>
 
-          {/* 4. FRONT FACE: ONLY THE PROFILE PHOTO (Recessed neatly inside the bezel) */}
+          {/* 4. FRONT FACE: ONLY THE PROFILE PHOTO */}
           <mesh position={[0, 0, 0.018]}>
             <planeGeometry args={[1.68, 2.46]} />
             <meshBasicMaterial map={profileTexture} toneMapped={false} side={THREE.FrontSide} />
           </mesh>
 
-          {/* 5. FRONT FOUR CORNER ACCENT BRACKETS (High-tech cyber corner guards) */}
+          {/* 5. FRONT FOUR CORNER ACCENT BRACKETS */}
           {[
             [-0.82, 1.21],
             [0.82, 1.21],
@@ -628,11 +659,11 @@ function LanyardScene({
             <mesh key={`front-bracket-${i}`} position={[cx, cy, 0.019]}>
               <boxGeometry args={[0.07, 0.07, 0.005]} />
               <meshStandardMaterial
-                color="#a3e635"
-                emissive="#a3e635"
-                emissiveIntensity={0.8}
-                metalness={0.9}
-                roughness={0.1}
+                color={rimColor}
+                emissive={rimColor}
+                emissiveIntensity={theme === "light" ? 0.25 : 0.7}
+                metalness={0.7}
+                roughness={0.2}
               />
             </mesh>
           ))}
@@ -640,7 +671,7 @@ function LanyardScene({
           {/* 6. BACK FACE INNER BEZEL TRIM */}
           <mesh position={[0, 0, -0.0175]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[1.72, 2.50]} />
-            <meshBasicMaterial color="#1a271c" side={THREE.FrontSide} />
+            <meshBasicMaterial color={innerTrimColor} side={THREE.FrontSide} />
           </mesh>
 
           {/* 7. BACK FACE: EXECUTIVE CYBER PASS - ONLY THE NAME */}
@@ -659,39 +690,36 @@ function LanyardScene({
             <mesh key={`back-bracket-${i}`} position={[cx, cy, -0.019]} rotation={[0, Math.PI, 0]}>
               <boxGeometry args={[0.07, 0.07, 0.005]} />
               <meshStandardMaterial
-                color="#a3e635"
-                emissive="#a3e635"
-                emissiveIntensity={0.8}
-                metalness={0.9}
-                roughness={0.1}
+                color={rimColor}
+                emissive={rimColor}
+                emissiveIntensity={theme === "light" ? 0.25 : 0.7}
+                metalness={0.7}
+                roughness={0.2}
               />
             </mesh>
           ))}
 
           {/* 9. TOP METAL CLIP & FASTENER ASSEMBLY */}
           <group position={[0, 1.34, 0]}>
-            {/* Dark Anodized Bracket Housing */}
             <mesh position={[0, 0.04, 0]}>
               <boxGeometry args={[0.38, 0.11, 0.08]} />
-              <meshStandardMaterial color="#2d382f" metalness={0.92} roughness={0.18} />
+              <meshStandardMaterial color={theme === "light" ? "#465446" : "#2d382f"} metalness={0.9} roughness={0.2} />
             </mesh>
 
-            {/* Glowing Lime Security Stripe on Bracket */}
             <mesh position={[0, 0.04, 0]}>
               <boxGeometry args={[0.40, 0.02, 0.085]} />
               <meshStandardMaterial
-                color="#a3e635"
-                emissive="#a3e635"
-                emissiveIntensity={0.7}
-                metalness={0.8}
+                color={rimColor}
+                emissive={rimColor}
+                emissiveIntensity={theme === "light" ? 0.25 : 0.65}
+                metalness={0.7}
                 roughness={0.2}
               />
             </mesh>
 
-            {/* Clasp Ring Connected to Strap */}
             <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.08, 0.025, 16, 28]} />
-              <meshStandardMaterial color="#a3e635" metalness={0.85} roughness={0.15} />
+              <meshStandardMaterial color={rimColor} metalness={0.8} roughness={0.18} />
             </mesh>
           </group>
         </group>
@@ -710,31 +738,31 @@ function LanyardFallbackCard({
 }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center p-4 select-none">
-      <div className="w-[240px] sm:w-[260px] h-[360px] border-2 border-[#a3e635] bg-[#0C130F] shadow-[0_0_30px_rgba(163,230,53,0.2)] relative flex flex-col overflow-hidden">
-        <div className="h-3 bg-[#a3e635] w-full flex items-center justify-center">
-          <span className="font-mono text-[8px] font-bold text-[#050806] tracking-widest uppercase">
+      <div className="w-[240px] sm:w-[260px] h-[360px] border-2 border-[var(--accent)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] relative flex flex-col overflow-hidden">
+        <div className="h-3.5 bg-[var(--accent)] w-full flex items-center justify-center">
+          <span className="font-mono text-[8px] font-bold text-[var(--accent-contrast)] tracking-widest uppercase">
             SLIIT // AI &amp; ML
           </span>
         </div>
 
         {isFlipped ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#080D09]">
-            <span className="font-mono text-[10px] tracking-[0.25em] text-[#a3e635] uppercase mb-3">
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[var(--surface-secondary)]">
+            <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--accent)] font-semibold uppercase mb-3">
               IDENTIFICATION PASS
             </span>
-            <p className="font-heading text-2xl font-black uppercase text-[#F5F8F4] leading-tight">
+            <p className="font-heading text-2xl font-black uppercase text-[var(--text-primary)] leading-tight">
               {personalInfo.name}
             </p>
-            <div className="w-24 h-0.5 bg-[#a3e635] my-4" />
-            <p className="font-mono text-xs text-[#AAB6AA]">
+            <div className="w-24 h-0.5 bg-[var(--accent)] my-4" />
+            <p className="font-mono text-xs text-[var(--text-secondary)]">
               {personalInfo.specialization}
             </p>
-            <p className="font-mono text-[11px] text-[#8D9A8F] mt-1">
+            <p className="font-mono text-[11px] text-[var(--text-muted)] mt-1">
               {personalInfo.university} · {personalInfo.location}
             </p>
           </div>
         ) : (
-          <div className="relative flex-1 m-2 border border-[#a3e635]/40 bg-[#050806] overflow-hidden">
+          <div className="relative flex-1 m-2 border border-[var(--border-color)] bg-[var(--bg-secondary)] overflow-hidden">
             <Image
               src="/profile.jpg"
               alt={personalInfo.name}
@@ -749,7 +777,7 @@ function LanyardFallbackCard({
       <button
         type="button"
         onClick={onFlip}
-        className="mt-4 px-4 py-1.5 bg-[#0C130F] border border-[#a3e635] text-[#a3e635] hover:bg-[#a3e635] hover:text-[#050806] transition-all font-mono text-[0.72rem] tracking-wider uppercase flex items-center gap-2 shadow-[0_0_15px_rgba(163,230,53,0.3)] cursor-pointer rounded-sm"
+        className="mt-4 px-4 py-1.5 bg-[var(--surface-primary)] border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-all font-mono text-[0.72rem] font-bold tracking-wider uppercase flex items-center gap-2 shadow-[var(--shadow-card)] cursor-pointer rounded-sm"
       >
         <span>{isFlipped ? "⤾ FLIP TO PHOTO" : "⤾ FLIP TO NAME"}</span>
       </button>
@@ -784,6 +812,7 @@ const subscribeNoop = () => () => {};
 
 /** The Main Interactive 3D Lanyard Component */
 export default function Lanyard() {
+  const { theme } = useTheme();
   const [hovered, setHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -805,7 +834,7 @@ export default function Lanyard() {
 
   if (webglReady === null) {
     return (
-      <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#a3e635] tracking-[0.2em]">
+      <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[var(--accent)] tracking-[0.2em]">
         INITIALIZING PASS...
       </div>
     );
@@ -854,7 +883,7 @@ export default function Lanyard() {
           <Environment resolution={128} frames={1}>
             <group rotation={[-Math.PI / 3, 0, 1]}>
               <Lightformer form="rect" intensity={2} position={[0, 5, -9]} scale={[10, 10, 1]} color="#ffffff" />
-              <Lightformer form="rect" intensity={1.5} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} color="#d4ffad" />
+              <Lightformer form="rect" intensity={1.5} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} color="#d6f7c8" />
               <Lightformer form="rect" intensity={1.5} position={[5, -1, -1]} rotation-y={-Math.PI / 2} scale={[10, 2, 1]} color="#ffffff" />
             </group>
           </Environment>
@@ -863,6 +892,7 @@ export default function Lanyard() {
           <Physics gravity={[0, -32, 0]} interpolate timeStep={1 / 60}>
             <Suspense fallback={null}>
               <LanyardScene
+                theme={theme}
                 onHoverChange={setHovered}
                 isDragging={isDragging}
                 setIsDragging={setIsDragging}
@@ -880,10 +910,10 @@ export default function Lanyard() {
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[#0C130F] border border-[#a3e635] text-[#a3e635] hover:bg-[#a3e635] hover:text-[#050806] transition-all font-mono text-[0.72rem] tracking-wider uppercase flex items-center gap-2 shadow-[0_0_15px_rgba(163,230,53,0.3)] cursor-pointer z-40 rounded-sm"
+          className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[var(--surface-primary)] border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-all font-mono text-[0.72rem] font-bold tracking-wider uppercase flex items-center gap-2 shadow-[var(--shadow-card)] cursor-pointer z-40 rounded-sm"
           title="Click to flip badge front and back"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] animate-ping" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-ping" />
           <span>{isFlipped ? "⤾ FLIP TO PHOTO" : "⤾ FLIP TO NAME"}</span>
         </button>
       </div>

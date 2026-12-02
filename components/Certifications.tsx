@@ -18,14 +18,14 @@ export default function Certifications() {
           const body = (
             <div className="flex flex-col h-full justify-between">
               <div>
-                <div className="flex justify-between items-center font-mono text-[0.72rem] text-[#8D9A8F] pb-3 border-b border-[rgba(183,255,69,0.15)]">
-                  <span className="font-semibold text-[#B7FF45] uppercase tracking-wider">
+                <div className="flex justify-between items-center font-mono text-[0.72rem] text-[var(--text-secondary)] pb-3 border-b border-[var(--border-color)]">
+                  <span className="font-semibold text-[var(--accent)] uppercase tracking-wider">
                     {cert.issuer ?? "Official Credential"}
                   </span>
                   <span>{cert.date ?? `REC::0${i + 1}`}</span>
                 </div>
 
-                <div className="relative w-full aspect-[1.414/1] mt-5 overflow-hidden bg-[#050806] border border-[rgba(183,255,69,0.2)] flex items-center justify-center p-4 group-hover:border-[#B7FF45]/60 transition-colors">
+                <div className="relative w-full aspect-[1.414/1] mt-5 overflow-hidden bg-[var(--surface-secondary)] border border-[var(--border-color)] flex items-center justify-center p-4 group-hover:border-[var(--accent)] transition-colors">
                   {cert.image ? (
                     <Image
                       src={cert.image}
@@ -35,19 +35,19 @@ export default function Certifications() {
                       className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="flex w-full h-full items-center justify-center text-[#8D9A8F] font-mono text-xs">
+                    <div className="flex w-full h-full items-center justify-center text-[var(--text-secondary)] font-mono text-xs">
                       [CREDENTIAL_RECORD]
                     </div>
                   )}
                 </div>
 
-                <h3 className="font-heading text-lg font-bold text-[#F5F8F4] group-hover:text-[#B7FF45] transition-colors mt-5 mb-1.5 leading-snug">
+                <h3 className="font-heading text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mt-5 mb-1.5 leading-snug">
                   {cert.title}
                 </h3>
 
                 {cert.credentialId ? (
-                  <p className="font-mono text-xs text-[#8D9A8F] mb-4">
-                    ID: <span className="text-[#AAB6AA]">{cert.credentialId}</span>
+                  <p className="font-mono text-xs text-[var(--text-secondary)] mb-4">
+                    ID: <span className="text-[var(--text-primary)]">{cert.credentialId}</span>
                   </p>
                 ) : (
                   <div className="mb-4" />
@@ -55,7 +55,7 @@ export default function Certifications() {
               </div>
 
               {cert.link && (
-                <div className="font-mono text-xs font-bold text-[#B7FF45] pt-4 mt-auto border-t border-white/5 flex items-center justify-between">
+                <div className="font-mono text-xs font-bold text-[var(--accent)] pt-4 mt-auto border-t border-[var(--line-soft)] flex items-center justify-between">
                   <span>VERIFY CREDENTIAL</span>
                   <span className="arrow-nudge">↗</span>
                 </div>
@@ -77,14 +77,14 @@ export default function Certifications() {
                   href={cert.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative w-full flex flex-col p-6 border border-[rgba(183,255,69,0.2)] bg-[#0C130F] transition-all duration-300 hover:border-[#B7FF45] hover:shadow-[0_0_24px_rgba(183,255,69,0.25)] hover:-translate-y-1"
+                  className="group relative w-full flex flex-col p-6 border border-[var(--border-color)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--accent)] hover:-translate-y-1"
                 >
-                  <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[#B7FF45]/40 group-hover:border-[#B7FF45]" />
-                  <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[#B7FF45]/40 group-hover:border-[#B7FF45]" />
+                  <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
+                  <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
                   {body}
                 </a>
               ) : (
-                <div className="group relative w-full flex flex-col p-6 border border-[rgba(183,255,69,0.2)] bg-[#0C130F]">
+                <div className="group relative w-full flex flex-col p-6 border border-[var(--border-color)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)]">
                   {body}
                 </div>
               )}

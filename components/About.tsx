@@ -12,9 +12,9 @@ function LanyardSkeleton() {
   return (
     <div className="w-full h-full min-h-[460px] md:min-h-[500px] flex flex-col items-center justify-center relative overflow-visible select-none">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-2 border-[#a3e635]/20 border-t-[#a3e635] rounded-full animate-spin" />
-        <div className="font-mono text-xs text-[#a3e635] tracking-[0.2em] flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#a3e635] animate-pulse" />
+        <div className="w-10 h-10 border-2 border-[var(--border-color)] border-t-[var(--accent)] rounded-full animate-spin" />
+        <div className="font-mono text-xs text-[var(--accent)] tracking-[0.2em] flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
           <span>INITIALIZING 3D LANYARD...</span>
         </div>
       </div>
@@ -22,7 +22,6 @@ function LanyardSkeleton() {
   );
 }
 
-// Dynamically import 3D Physics Lanyard with SSR disabled to prevent WASM/window errors
 const Lanyard = dynamic(() => import("@/components/Lanyard"), {
   ssr: false,
   loading: () => <LanyardSkeleton />,
@@ -43,6 +42,15 @@ const RECENT = [
   "PostgreSQL / MongoDB", "Scikit-Learn / SciPy",
   "LLMs & Generative AI", "Docker / Cloud Deploy",
   "TypeScript / REST APIs",
+];
+
+const CORE_CAPABILITIES = [
+  "Computer Vision",
+  "YOLOv8",
+  "FastAPI",
+  "Node.js",
+  "TypeScript",
+  "PostgreSQL",
 ];
 
 export default function About() {
@@ -93,8 +101,7 @@ export default function About() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-12 gap-4">
-
-        {/* ── Left Column: 3D Physics Lanyard hanging directly from horizontal line ── */}
+        {/* ── Left Column: 3D Physics Lanyard ── */}
         <motion.div
           className="col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative lg:-mt-14 z-20 overflow-visible"
           custom={0}
@@ -103,7 +110,6 @@ export default function About() {
           whileInView="visible"
           viewport={{ once: true }}
         >
-          {/* 3D Physics Lanyard Canvas Container hanging flush from the <hr> / border-b */}
           <div
             ref={lanyardHostRef}
             className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-pan-y"
@@ -112,57 +118,58 @@ export default function About() {
             {inView && preloaderReady ? <Lanyard /> : <LanyardSkeleton />}
           </div>
 
-          {/* ── HUD Telemetry Core Stack Tray ── */}
-          <div className="mt-2 px-3.5 py-2.5 bg-[#0C130F] border border-[rgba(163,230,53,0.2)] shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-            <div className="flex items-center justify-between font-mono text-[0.62rem] text-[#778379] uppercase tracking-widest mb-1.5">
-              <span className="text-[#a3e635]">CORE CAPABILITIES:</span>
+          {/* Core Stack Tray */}
+          <div className="mt-2 px-3.5 py-2.5 bg-[var(--surface-primary)] border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+            <div className="flex items-center justify-between font-mono text-[0.62rem] text-[var(--text-secondary)] uppercase tracking-widest mb-1.5">
+              <span className="text-[var(--accent)] font-semibold">CORE CAPABILITIES:</span>
               <span>ACTIVE MATRIX</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">Computer Vision</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">YOLOv8</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#a3e635]">FastAPI</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#F5F8F4]">Node.js</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#8CFF72]">TypeScript</span>
-              <span className="px-2 py-0.5 bg-[#101812] border border-[rgba(163,230,53,0.25)] text-[0.66rem] font-mono text-[#D4FFAD]">PostgreSQL</span>
+              {CORE_CAPABILITIES.map((cap) => (
+                <span
+                  key={cap}
+                  className="px-2 py-0.5 bg-[var(--accent-highlight)] border border-[var(--border-color)] text-[0.66rem] font-mono text-[var(--text-primary)]"
+                >
+                  {cap}
+                </span>
+              ))}
             </div>
           </div>
 
-          <div className="px-4 py-3 bg-[#050806] font-mono text-[0.72rem] tracking-wider text-[#AAB6AA] flex justify-between items-center border border-t-0 border-[rgba(163,230,53,0.2)]">
-            <span className="text-[#F5F8F4] font-semibold">{personalInfo.university}</span>
-            <span className="text-[#a3e635]">{personalInfo.specialization}</span>
+          <div className="px-4 py-3 bg-[var(--bg-secondary)] font-mono text-[0.72rem] tracking-wider text-[var(--text-secondary)] flex justify-between items-center border border-t-0 border-[var(--border-color)]">
+            <span className="text-[var(--text-primary)] font-semibold">{personalInfo.university}</span>
+            <span className="text-[var(--accent)] font-semibold">{personalInfo.specialization}</span>
           </div>
         </motion.div>
 
         {/* ── Bio Terminal Cell ── */}
         <motion.div
-          className="col-span-2 lg:col-span-8 p-7 md:p-9 bg-[#0C130F] border border-[rgba(183,255,69,0.2)] relative shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
+          className="col-span-2 lg:col-span-8 p-7 md:p-9 bg-[var(--surface-primary)] border border-[var(--border-color)] relative shadow-[var(--shadow-card)]"
           custom={1}
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
         >
-          {/* Top-right corner tag */}
-          <div className="absolute top-3 right-4 font-mono text-[0.68rem] tracking-[0.2em] uppercase text-[#B7FF45]/60">
+          <div className="absolute top-3 right-4 font-mono text-[0.68rem] tracking-[0.2em] uppercase text-[var(--accent)] opacity-75">
             {"// TERMINAL_LOG"}
           </div>
 
-          <div className="flex items-center gap-2 mb-3 font-mono text-xs text-[#B7FF45]">
+          <div className="flex items-center gap-2 mb-3 font-mono text-xs text-[var(--accent)] font-semibold">
             <span>&gt;</span>
             <span className="uppercase tracking-widest">AUTHENTICATED USER INTRO</span>
           </div>
 
-          <h3 className="font-heading text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] tracking-[-0.025em] font-bold text-[#F5F8F4] mb-5">
+          <h3 className="font-heading text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] tracking-[-0.025em] font-bold text-[var(--text-primary)] mb-5">
             Engineering intelligence. Crafting{" "}
-            <span className="text-[#B7FF45]">scalable systems.</span>
+            <span className="text-[var(--accent)]">scalable systems.</span>
           </h3>
 
-          <p className="text-[#AAB6AA] text-[1rem] sm:text-[1.05rem] mb-4 leading-relaxed max-w-[700px]">
+          <p className="text-[var(--text-secondary)] text-[1rem] sm:text-[1.05rem] mb-4 leading-relaxed max-w-[700px]">
             {personalInfo.bio}
           </p>
 
-          <p className="text-[#AAB6AA] text-[0.95rem] leading-relaxed max-w-[700px]">
+          <p className="text-[var(--text-secondary)] text-[0.95rem] leading-relaxed max-w-[700px]">
             Actively seeking an internship opportunity for 2026 where I can deploy robust machine learning pipelines, optimize computational workloads, and deliver production-grade software in an innovative engineering environment.
           </p>
         </motion.div>
@@ -176,18 +183,18 @@ export default function About() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="col-span-1 lg:col-span-2 min-h-[140px] p-5 bg-[#0C130F] border border-[rgba(183,255,69,0.2)] relative flex flex-col justify-between transition-all duration-300 hover:border-[#B7FF45] hover:shadow-[0_0_20px_rgba(183,255,69,0.15)] group"
+            className="col-span-1 lg:col-span-2 min-h-[140px] p-5 bg-[var(--surface-primary)] border border-[var(--border-color)] relative flex flex-col justify-between transition-all duration-300 hover:border-[var(--accent)] hover:shadow-[var(--shadow-card)] group"
           >
-            <div className="flex items-center justify-between font-mono text-[0.68rem] tracking-widest text-[#778379] uppercase">
+            <div className="flex items-center justify-between font-mono text-[0.68rem] tracking-widest text-[var(--text-secondary)] uppercase">
               <span>STAT::0{i + 1}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B7FF45]/40 group-hover:bg-[#B7FF45] transition-colors" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-accent)] group-hover:bg-[var(--accent)] transition-colors" />
             </div>
 
-            <b className="font-heading text-[clamp(1.4rem,2.2vw,2rem)] leading-[1] tracking-[-0.03em] font-extrabold text-[#F5F8F4] group-hover:text-[#B7FF45] transition-colors mt-2">
+            <b className="font-heading text-[clamp(1.4rem,2.2vw,2rem)] leading-[1] tracking-[-0.03em] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mt-2">
               {stat.value}
             </b>
 
-            <span className="font-mono text-[0.75rem] text-[#AAB6AA] tracking-wide mt-1">
+            <span className="font-mono text-[0.75rem] text-[var(--text-secondary)] tracking-wide mt-1">
               {stat.label}
             </span>
           </motion.div>
@@ -195,28 +202,28 @@ export default function About() {
 
         {/* ── Active Neural-Network Tooling ── */}
         <motion.div
-          className="col-span-2 lg:col-span-12 p-6 md:p-7 bg-[#090E0B] border border-[rgba(183,255,69,0.2)]"
+          className="col-span-2 lg:col-span-12 p-6 md:p-7 bg-[var(--bg-secondary)] border border-[var(--border-color)]"
           custom={6}
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
         >
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-[rgba(183,255,69,0.15)] font-mono text-[0.75rem] tracking-[0.2em] uppercase text-[#B7FF45]">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--border-color)] font-mono text-[0.75rem] tracking-[0.2em] uppercase text-[var(--accent)] font-semibold">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#B7FF45] rounded-full animate-ping" />
+              <span className="w-2 h-2 bg-[var(--accent)] rounded-full animate-ping" aria-hidden="true" />
               ACTIVE NEURAL CAPABILITIES &amp; CORE TECH:
             </span>
-            <span className="hidden sm:inline text-[#778379]">READY TO DEPLOY</span>
+            <span className="hidden sm:inline text-[var(--text-secondary)]">READY TO DEPLOY</span>
           </div>
 
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2">
             {RECENT.map((item) => (
               <li
                 key={item}
-                className="flex items-center gap-2.5 py-2 border-b border-white/5 text-[0.92rem] font-mono text-[#F5F8F4] transition-colors hover:text-[#B7FF45]"
+                className="flex items-center gap-2.5 py-2 border-b border-[var(--line-soft)] text-[0.92rem] font-mono text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
               >
-                <span className="text-[#B7FF45] font-bold text-xs">◈</span>
+                <span className="text-[var(--accent)] font-bold text-xs" aria-hidden="true">◈</span>
                 <span>{item}</span>
               </li>
             ))}

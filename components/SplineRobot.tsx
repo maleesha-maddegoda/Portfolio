@@ -35,13 +35,13 @@ function SplinePlaceholder({
       data-testid="spline-fallback"
     >
       <div className="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-        <div className="absolute inset-0 rounded-full border border-[#B7FF45]/25" />
-        <div className="absolute inset-4 rounded-full border border-dashed border-[#B7FF45]/35" />
-        <div className="absolute inset-9 rounded-full border border-[#8CFF72]/40 bg-[#0C130F]/70 shadow-[0_0_40px_rgba(183,255,69,0.2)] flex flex-col items-center justify-center px-3">
-          <span className="font-mono text-[10px] tracking-[0.22em] text-[#B7FF45] uppercase">
+        <div className="absolute inset-0 rounded-full border border-[var(--border-color)]" />
+        <div className="absolute inset-4 rounded-full border border-dashed border-[var(--border-accent)]" />
+        <div className="absolute inset-9 rounded-full border border-[var(--border-accent)] bg-[var(--surface-primary)]/90 shadow-[var(--shadow-card)] flex flex-col items-center justify-center px-3">
+          <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--accent)] font-semibold uppercase">
             NEURAL CORE
           </span>
-          <span className="mt-1 font-mono text-[11px] text-[#AAB6AA] tracking-wider">
+          <span className="mt-1 font-mono text-[11px] text-[var(--text-secondary)] tracking-wider">
             {status}
           </span>
         </div>
@@ -51,7 +51,7 @@ function SplinePlaceholder({
         <button
           type="button"
           onClick={onActivate}
-          className="mt-4 h-9 pointer-events-auto px-4 py-2 border border-[#B7FF45]/50 bg-[#0C130F]/90 text-[#B7FF45] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#B7FF45] hover:text-[#050806] transition-colors"
+          className="mt-4 h-9 pointer-events-auto px-4 py-2 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors shadow-[var(--shadow-card)]"
         >
           ACTIVATE 3D SCENE
         </button>

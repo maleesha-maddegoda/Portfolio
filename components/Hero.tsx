@@ -5,17 +5,17 @@ import { motion, useReducedMotion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import { personalInfo } from "@/data/portfolio";
 import NetworkBackground from "@/components/NetworkBackground";
+import { useTheme } from "@/components/ThemeProvider";
 
 const SplineRobot = dynamic(() => import("@/components/SplineRobot"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full flex items-center justify-center font-mono text-[11px] tracking-[0.2em] text-[#B7FF45]/70 uppercase">
+    <div className="w-full h-full flex items-center justify-center font-mono text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
       STANDBY // 3D CORE
     </div>
   ),
 });
 
-// Build the typewriter sequence: [phrase, pause, ...]
 const buildSequence = (phrases: string[]) => {
   const seq: (string | number)[] = [];
   phrases.forEach((p) => { seq.push(p, 2400); });
@@ -32,89 +32,88 @@ export default function Hero() {
   const [firstName, ...rest] = personalInfo.name.split(" ");
   const lastName = rest.join(" ");
   const reduceMotion = useReducedMotion();
+  const { theme } = useTheme();
+  const isLight = theme === "light";
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-end pt-[clamp(84px,12vh,120px)] bg-[#050806] overflow-hidden">
-
+    <div className="relative min-h-screen flex flex-col justify-end pt-[clamp(84px,12vh,120px)] bg-[var(--bg-primary)] overflow-hidden">
       {/* Node-network background */}
       <NetworkBackground />
 
-      {/* Subtle spaceship HUD background grid */}
+      {/* Subtle spaceship / architectural HUD background grid */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-20"
+        className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-25"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(183,255,69,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(183,255,69,0.08) 1px, transparent 1px)",
+            "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)",
           backgroundSize: "60px 60px",
           maskImage: "radial-gradient(ellipse at 50% 50%, #000 40%, transparent 80%)",
           WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 40%, transparent 80%)",
         }}
       />
 
-      {/* Ambient green spacecraft atmosphere glow */}
+      {/* Ambient green atmosphere (controlled in dark, soft pale sage in light) */}
       <div
         aria-hidden="true"
         className="absolute -right-[200px] -top-[200px] w-[800px] h-[800px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(183,255,69,0.15), transparent 65%)" }}
+        style={{
+          background: isLight
+            ? "radial-gradient(circle, rgba(163, 232, 135, 0.22), transparent 65%)"
+            : "radial-gradient(circle, rgba(163, 232, 135, 0.12), transparent 65%)",
+        }}
       />
       <div
         aria-hidden="true"
         className="absolute left-[-200px] top-[260px] w-[600px] h-[600px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(140,255,114,0.08), transparent 70%)" }}
+        style={{
+          background: isLight
+            ? "radial-gradient(circle, rgba(226, 242, 220, 0.75), transparent 70%)"
+            : "radial-gradient(circle, rgba(118, 189, 99, 0.08), transparent 70%)",
+        }}
       />
 
       {/* ── Interactive Spline Robot: own block under the text on phones, right side on desktop ── */}
       <div className="relative order-2 w-full h-[360px] sm:h-[460px] z-0 pointer-events-none lg:order-none lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%] lg:pointer-events-auto">
         <div className="absolute inset-0">
-          {/* Luminous Alien Tech Green Backlight Glow */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ paddingBottom: "18%" }}>
+          {/* Theme-compatible backdrop stage for the 3D robot */}
+          <div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            style={{ paddingBottom: "18%" }}
+          >
             <div
               style={{
                 width: "520px",
                 height: "520px",
                 maxWidth: "92%",
                 borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(183,255,69,0.40) 0%, rgba(140,255,114,0.22) 35%, rgba(5,8,6,0.10) 65%, transparent 80%)",
-                filter: "blur(36px)",
+                background: isLight
+                  ? "radial-gradient(circle, rgba(13, 18, 14, 0.22) 0%, rgba(163, 232, 135, 0.28) 45%, rgba(245, 247, 242, 0) 74%)"
+                  : "radial-gradient(circle, rgba(163, 232, 135, 0.24) 0%, rgba(118, 189, 99, 0.14) 38%, transparent 75%)",
+                filter: "blur(34px)",
               }}
             />
           </div>
           <motion.div
             className="absolute inset-0 flex items-center justify-center pointer-events-none"
             style={{ paddingBottom: "18%" }}
-            animate={reduceMotion ? undefined : { opacity: [0.75, 1, 0.75] }}
-            transition={reduceMotion ? undefined : { repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
+            animate={reduceMotion || isLight ? undefined : { opacity: [0.65, 0.95, 0.65] }}
+            transition={reduceMotion || isLight ? undefined : { repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
           >
             <div
               style={{
                 width: "290px",
                 height: "290px",
                 borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(183,255,69,0.65) 0%, rgba(140,255,114,0.35) 45%, transparent 72%)",
+                background: isLight
+                  ? "radial-gradient(circle, rgba(226, 242, 220, 0.9) 0%, rgba(163, 232, 135, 0.35) 50%, transparent 74%)"
+                  : "radial-gradient(circle, rgba(163, 232, 135, 0.42) 0%, rgba(118, 189, 99, 0.22) 45%, transparent 72%)",
                 filter: "blur(18px)",
-                boxShadow: "0 0 60px 20px rgba(183,255,69,0.25)",
-              }}
-            />
-          </motion.div>
-          <motion.div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            style={{ paddingBottom: "18%" }}
-            animate={reduceMotion ? undefined : { opacity: [0.6, 0.95, 0.6] }}
-            transition={reduceMotion ? undefined : { repeat: Infinity, duration: 2.5, ease: "easeInOut", delay: 0.6 }}
-          >
-            <div
-              style={{
-                width: "140px",
-                height: "140px",
-                borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(212,255,173,0.85) 0%, rgba(183,255,69,0.45) 55%, transparent 75%)",
-                filter: "blur(12px)",
               }}
             />
           </motion.div>
 
-          {/* Spline scene — renders on top of glow */}
+          {/* Spline scene — renders on top of backdrop */}
           <div className="absolute inset-0 overflow-hidden bg-transparent" style={{ zIndex: 1 }}>
             <div className="w-full h-full min-h-[280px] md:min-h-[400px]">
               <SplineRobot />
@@ -126,41 +125,40 @@ export default function Hero() {
       {/* ── Content (left column on desktop; robot fills the right) ── */}
       <div className="wrap relative z-10 order-1 pointer-events-none flex-1 flex items-center py-[clamp(14px,3.5vh,40px)]">
         <div className="w-full lg:max-w-[56%]">
-
-          {/* Spacecraft Telemetry HUD Indicators */}
+          {/* Telemetry HUD Indicators */}
           <div className="mb-[clamp(18px,3vh,32px)] flex flex-wrap items-center gap-2 font-mono text-[0.72rem] tracking-[0.16em] uppercase">
-            <span className="inline-flex items-center gap-2 border border-[#B7FF45]/35 bg-[#0C130F]/90 backdrop-blur-md px-3 py-1.5 text-[#F5F8F4] shadow-[0_0_12px_rgba(183,255,69,0.15)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inset-0 rounded-full bg-[#B7FF45] opacity-75 animate-ping" />
-                <span className="relative h-2 w-2 rounded-full bg-[#B7FF45]" />
+            <span className="inline-flex items-center gap-2 border border-[var(--border-accent)] bg-[var(--surface-primary)] px-3 py-1.5 text-[var(--text-primary)] shadow-[var(--shadow-card)]">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-75 animate-ping" />
+                <span className="relative h-2 w-2 rounded-full bg-[var(--accent)]" />
               </span>
               SYSTEM: ONLINE
             </span>
 
-            <span className="inline-flex items-center gap-1.5 border border-white/10 bg-[#0C130F]/60 px-3 py-1.5 text-[#AAB6AA]">
-              <span className="text-[#B7FF45]">CORE:</span> INITIALIZED
+            <span className="inline-flex items-center gap-1.5 border border-[var(--border-color)] bg-[var(--surface-secondary)] px-3 py-1.5 text-[var(--text-secondary)]">
+              <span className="text-[var(--accent)] font-semibold">CORE:</span> INITIALIZED
             </span>
 
-            <span className="hidden sm:inline-flex items-center gap-1.5 border border-white/10 bg-[#0C130F]/60 px-3 py-1.5 text-[#AAB6AA]">
-              <span className="text-[#B7FF45]">SECTOR:</span> SRI LANKA
+            <span className="hidden sm:inline-flex items-center gap-1.5 border border-[var(--border-color)] bg-[var(--surface-secondary)] px-3 py-1.5 text-[var(--text-secondary)]">
+              <span className="text-[var(--accent)] font-semibold">SECTOR:</span> SRI LANKA
             </span>
           </div>
 
           {/* Professional Role Title */}
-          <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs md:text-sm font-semibold tracking-[0.2em] uppercase text-[#B7FF45]">
+          <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs md:text-sm font-semibold tracking-[0.2em] uppercase text-[var(--accent)]">
             <span>AI &amp; ML ENGINEER</span>
-            <span className="text-white/40">{"//"}</span>
+            <span className="text-[var(--text-muted)]">{"//"}</span>
             <span>FULL-STACK DEVELOPER</span>
           </div>
 
           {/* Giant Hero Headline */}
-          <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[#F5F8F4]">
+          <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[var(--text-primary)]">
             {firstName}
             <span
               className="block"
               style={{
-                color: "#050806",
-                WebkitTextStroke: "4px #B7FF45",
+                color: "var(--bg-primary)",
+                WebkitTextStroke: "3.5px var(--accent)",
                 paintOrder: "stroke fill",
               }}
             >
@@ -168,25 +166,25 @@ export default function Hero() {
             </span>
           </h1>
 
-          {/* Typewriter + bio, then futuristic CTAs */}
+          {/* Typewriter + bio, then CTAs */}
           <div className="flex flex-col gap-[clamp(16px,3vh,28px)] mt-[clamp(16px,3vh,28px)]">
             <div>
               <div className="font-mono text-base sm:text-lg lg:text-xl font-medium h-[3.4rem] sm:h-[2.2rem] overflow-hidden mb-3 flex items-start sm:items-center gap-2">
-                <span className="text-[#B7FF45]">&gt;</span>
+                <span className="text-[var(--accent)] font-bold">&gt;</span>
                 {reduceMotion ? (
-                  <span className="text-[#D4FFAD]">{personalInfo.typewriterPhrases[0]}</span>
+                  <span className="text-[var(--accent)]">{personalInfo.typewriterPhrases[0]}</span>
                 ) : (
                   <TypeAnimation
                     sequence={buildSequence(personalInfo.typewriterPhrases)}
                     repeat={Infinity}
                     speed={60}
                     deletionSpeed={70}
-                    className="text-[#D4FFAD]"
+                    className="text-[var(--accent)]"
                   />
                 )}
               </div>
 
-              <p className="text-base sm:text-lg leading-relaxed max-w-[540px] text-[#AAB6AA]">
+              <p className="text-base sm:text-lg leading-relaxed max-w-[540px] text-[var(--text-secondary)]">
                 Building intelligent systems, exploring artificial intelligence, and engineering high-impact digital experiences for the future.
               </p>
             </div>
@@ -199,7 +197,7 @@ export default function Hero() {
                   e.preventDefault();
                   document.getElementById("projects")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#B7FF45] text-[#050806] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[#8CFF72] hover:shadow-[0_0_24px_rgba(183,255,69,0.5)] transition-all duration-200"
+                className="pointer-events-auto inline-flex items-center gap-2.5 px-7 py-3.5 bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200"
               >
                 EXPLORE MY WORK <span className="arrow-nudge">↗</span>
               </a>
@@ -207,7 +205,7 @@ export default function Hero() {
               <a
                 href={personalInfo.resumeLink}
                 download
-                className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3.5 border border-[#B7FF45]/40 bg-[#0C130F] text-[#F5F8F4] font-mono text-sm font-bold tracking-wider uppercase hover:border-[#B7FF45] hover:text-[#B7FF45] hover:shadow-[0_0_18px_rgba(183,255,69,0.25)] transition-all duration-200"
+                className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3.5 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--text-primary)] font-mono text-sm font-bold tracking-wider uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -221,7 +219,7 @@ export default function Hero() {
                   e.preventDefault();
                   document.getElementById("contact")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2 px-5 py-3.5 border border-white/15 bg-transparent text-[#AAB6AA] font-mono text-xs uppercase hover:text-[#B7FF45] hover:border-[#B7FF45]/40 transition-colors"
+                className="pointer-events-auto inline-flex items-center gap-2 px-5 py-3.5 border border-[var(--border-color)] bg-transparent text-[var(--text-secondary)] font-mono text-xs uppercase hover:text-[var(--accent)] hover:border-[var(--border-accent)] transition-colors"
               >
                 CONTACT TERMINAL
               </a>
@@ -230,9 +228,9 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ── Spacecraft Tech Telemetry Marquee ── */}
+      {/* ── Tech Telemetry Marquee ── */}
       <div
-        className="relative z-10 order-3 overflow-hidden whitespace-nowrap py-3.5 bg-[#0C130F]/90 backdrop-blur-md border-y border-[rgba(183,255,69,0.2)] text-[#B7FF45] font-mono font-bold text-xs sm:text-sm tracking-[0.22em]"
+        className="relative z-10 order-3 overflow-hidden whitespace-nowrap py-3.5 bg-[var(--surface-primary)] border-y border-[var(--border-color)] text-[var(--accent)] font-mono font-bold text-xs sm:text-sm tracking-[0.22em]"
         aria-hidden="true"
       >
         <div className="marquee-track flex items-center">
@@ -240,7 +238,7 @@ export default function Hero() {
             TECH.map((tech) => (
               <span key={`${rep}-${tech}`} className="inline-flex items-center gap-6 mx-5 uppercase">
                 <span>{tech}</span>
-                <span className="text-[#8CFF72]/50 text-xs">◈</span>
+                <span className="text-[var(--accent-secondary)] opacity-60 text-xs">◈</span>
               </span>
             ))
           )}
