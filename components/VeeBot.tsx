@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { veeChips, veeReply, type VeeAction } from "@/lib/veeBrain";
 import { SECTIONS } from "@/lib/sections";
+import { notifyMavixActive, PORTFOLIO_VOICE_GUIDE_ACTIVE_EVENT } from "@/lib/voiceEvents";
 
 type Msg = { id: number; from: "vee" | "you"; text: string; actions?: VeeAction[] };
 
@@ -481,6 +482,22 @@ export default function VeeBot() {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+
+  // Notify listeners (such as Voice Guide) when MAVIX chat opens
+  useEffect(() => {
+    if (open) {
+      notifyMavixActive("open");
+    }
+  }, [open]);
+
+  // Yield visual space cleanly when Voice Guide opens or starts playing without clearing MAVIX history
+  useEffect(() => {
+    const onVoiceGuideActive = () => {
+      setOpen(false);
+    };
+    window.addEventListener(PORTFOLIO_VOICE_GUIDE_ACTIVE_EVENT, onVoiceGuideActive);
+    return () => window.removeEventListener(PORTFOLIO_VOICE_GUIDE_ACTIVE_EVENT, onVoiceGuideActive);
+  }, []);
 
   const toggle = () => {
     touched.current = true;

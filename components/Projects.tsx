@@ -317,6 +317,7 @@ export default function Projects({
         <SectionHeader
           title="Projects"
           subtitle="Curated spacecraft systems and intelligent architectures spanning deep learning, computer vision, and full-stack engineering."
+          listenSectionId="projects"
         />
 
         {allProjects.length === 0 ? (

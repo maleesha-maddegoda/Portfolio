@@ -11,6 +11,7 @@ export default function Experience() {
       <SectionHeader
         title="Experience & Education"
         subtitle="Mission logs, engineering objectives, and academic trajectories in Artificial Intelligence and Computing."
+        listenSectionId="experience"
       />
 
       <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-12">

@@ -11,6 +11,7 @@ export default function Certifications() {
       <SectionHeader
         title="Licenses & Certifications"
         subtitle="Verified credentials issued by Google Cloud, Cisco Networking Academy, SLIIT, and University of Moratuwa."
+        listenSectionId="certifications"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

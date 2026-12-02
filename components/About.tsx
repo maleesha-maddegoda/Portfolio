@@ -98,6 +98,7 @@ export default function About() {
       <SectionHeader
         title="About Me"
         subtitle="Identity profile and technical capabilities of an AI & ML Engineer and Full-Stack Developer."
+        listenSectionId="about"
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-12 gap-4">

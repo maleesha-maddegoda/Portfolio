@@ -1,17 +1,33 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import { personalInfo } from "@/data/portfolio";
 import NetworkBackground from "@/components/NetworkBackground";
 import { useTheme } from "@/components/ThemeProvider";
+import SectionListenButton from "@/components/SectionListenButton";
 
 const SplineRobot = dynamic(() => import("@/components/SplineRobot"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full flex items-center justify-center font-mono text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
-      STANDBY // 3D CORE
+    <div className="relative w-full h-full flex items-end justify-center pb-12 lg:pb-14 px-4 select-none pointer-events-none">
+      <div
+        className="relative w-full h-full max-w-[540px] max-h-[640px]"
+        style={{
+          maskImage: "linear-gradient(to bottom, #000 78%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 100%)",
+        }}
+      >
+        <Image
+          src="/robot-fallback.png"
+          alt="Obsidian AI humanoid robot silhouette"
+          fill
+          sizes="(max-width: 1024px) 90vw, 52vw"
+          className="object-contain object-bottom"
+        />
+      </div>
     </div>
   ),
 });
@@ -32,7 +48,7 @@ export default function Hero() {
   const [firstName, ...rest] = personalInfo.name.split(" ");
   const lastName = rest.join(" ");
   const reduceMotion = useReducedMotion();
-  const { theme } = useTheme();
+  const { theme, mounted } = useTheme();
   const isLight = theme === "light";
 
   return (
@@ -142,6 +158,8 @@ export default function Hero() {
             <span className="hidden sm:inline-flex items-center gap-1.5 border border-[var(--border-color)] bg-[var(--surface-secondary)] px-3 py-1.5 text-[var(--text-secondary)]">
               <span className="text-[var(--accent)] font-semibold">SECTOR:</span> SRI LANKA
             </span>
+
+            <SectionListenButton sectionId="home" className="pointer-events-auto" />
           </div>
 
           {/* Professional Role Title */}
@@ -171,7 +189,7 @@ export default function Hero() {
             <div>
               <div className="font-mono text-base sm:text-lg lg:text-xl font-medium h-[3.4rem] sm:h-[2.2rem] overflow-hidden mb-3 flex items-start sm:items-center gap-2">
                 <span className="text-[var(--accent)] font-bold">&gt;</span>
-                {reduceMotion ? (
+                {mounted && reduceMotion ? (
                   <span className="text-[var(--accent)]">{personalInfo.typewriterPhrases[0]}</span>
                 ) : (
                   <TypeAnimation
@@ -208,7 +226,7 @@ export default function Hero() {
                 className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3.5 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--text-primary)] font-mono text-sm font-bold tracking-wider uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
                 DOWNLOAD CV
               </a>

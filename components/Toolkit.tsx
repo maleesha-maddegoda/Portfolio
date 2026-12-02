@@ -19,6 +19,7 @@ export default function Toolkit() {
         <SectionHeader
           title="Tech Stack"
           subtitle="Neural network tooling, deep learning frameworks, languages, and full-stack engineering instruments."
+          listenSectionId="skills"
         />
 
         {/* Category tabs */}

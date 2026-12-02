@@ -93,6 +93,7 @@ export default function Achievements() {
       <SectionHeader
         title="Achievements"
         subtitle="Competitions, hackathons, and innovation challenges undertaken with distinguished technical results."
+        listenSectionId="achievements"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

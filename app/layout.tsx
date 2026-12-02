@@ -3,6 +3,8 @@ import Script from "next/script";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { VoiceGuideProvider } from "@/components/VoiceGuideProvider";
+import VoiceGuidePanel from "@/components/VoiceGuidePanel";
 import Preloader from "@/components/Preloader";
 import PointerLight from "@/components/PointerLight";
 import ScrollRestoration from "@/components/ScrollRestoration";
@@ -63,16 +65,19 @@ export default function RootLayout({
           {THEME_INIT_SCRIPT}
         </Script>
         <ThemeProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:px-4 focus:py-2 focus:bg-[var(--accent)] focus:text-[var(--accent-contrast)] focus:font-mono focus:text-xs focus:font-bold focus:uppercase"
-          >
-            Skip to main content
-          </a>
-          <ScrollRestoration />
-          <Preloader />
-          <PointerLight />
-          {children}
+          <VoiceGuideProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:px-4 focus:py-2 focus:bg-[var(--accent)] focus:text-[var(--accent-contrast)] focus:font-mono focus:text-xs focus:font-bold focus:uppercase"
+            >
+              Skip to main content
+            </a>
+            <ScrollRestoration />
+            <Preloader />
+            <PointerLight />
+            {children}
+            <VoiceGuidePanel />
+          </VoiceGuideProvider>
         </ThemeProvider>
       </body>
     </html>

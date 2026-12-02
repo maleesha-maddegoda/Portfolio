@@ -599,6 +599,17 @@ button:hover .arrow-nudge,
   animation-play-state: paused !important;
 }
 
+/* Lightweight CSS audio waveform for Voice Guide */
+@keyframes voice-wave-pulse {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.72; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.voice-wave-bar {
+  transform-origin: center;
+  animation: voice-wave-pulse 0.85s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -613,6 +624,7 @@ button:hover .arrow-nudge,
   .marquee-track,
   .seal-spin,
   .vee *,
+  .voice-wave-bar,
   .animate-ping,
   .animate-pulse,
   .animate-spin {

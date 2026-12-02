@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 import AlienPursuit from "@/components/AlienPursuit";
+import SectionListenButton from "@/components/SectionListenButton";
 
 const rowClass =
   "flex items-center justify-between gap-4 py-3.5 border-b border-[var(--border-color)] font-mono text-sm text-[var(--text-primary)] transition-all duration-200 hover:pl-2 hover:text-[var(--accent)]";
@@ -153,12 +154,15 @@ export default function Contact() {
             viewport={{ once: true }}
             transition={{ duration: 0.55 }}
           >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--accent)] font-semibold">
-                TRANSMISSION_FREQUENCY::OPEN
-              </span>
-              <span className="h-px w-12 bg-[var(--border-color)] ml-2" />
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+                <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--accent)] font-semibold">
+                  TRANSMISSION_FREQUENCY::OPEN
+                </span>
+                <span className="h-px w-8 bg-[var(--border-color)] ml-1" />
+              </div>
+              <SectionListenButton sectionId="contact" />
             </div>
 
             <h2 className="font-heading text-[clamp(2.4rem,6.5vw,5rem)] leading-[0.92] tracking-[-0.04em] font-extrabold uppercase mb-4 text-[var(--text-primary)]">

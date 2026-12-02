@@ -5,6 +5,8 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { personalInfo } from "@/data/portfolio";
 import { SECTIONS } from "@/lib/sections";
 import ThemeToggle from "@/components/ThemeToggle";
+import VoiceGuideButton from "@/components/VoiceGuideButton";
+import { useOptionalVoiceGuide } from "@/components/VoiceGuideProvider";
 
 const NAV_ITEMS = SECTIONS;
 
@@ -12,6 +14,14 @@ export default function Nav() {
   const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const voiceGuide = useOptionalVoiceGuide();
+
+  const effectiveActive =
+    voiceGuide &&
+    voiceGuide.mode === "tour" &&
+    (voiceGuide.status === "speaking" || voiceGuide.status === "paused")
+      ? voiceGuide.activeSectionId
+      : active;
 
   const { scrollYProgress } = useScroll();
   const scrollProgress = useSpring(scrollYProgress, {
@@ -88,13 +98,13 @@ export default function Nav() {
           type="button"
           onClick={() => scrollTo("home")}
           aria-label="Return to top"
-          className="shrink-0 flex items-center gap-2 font-mono font-bold text-[0.95rem] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors group whitespace-nowrap"
+          className="shrink-0 inline-flex items-center gap-1 font-mono font-bold text-lg tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors group whitespace-nowrap"
         >
-          <span className="text-[var(--accent)]/70 group-hover:text-[var(--accent)] transition-colors">&lt;</span>
-          <b className="grid place-items-center w-[32px] h-[32px] bg-[var(--surface-primary)] border border-[var(--border-accent)] text-[var(--accent)] text-[0.8rem] font-mono font-bold group-hover:bg-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition-all">
-            MM
-          </b>
-          <span className="text-[var(--accent)]/70 group-hover:text-[var(--accent)] transition-colors">/&gt;</span>
+          <span className="text-[var(--accent)]/80 group-hover:text-[var(--accent)] transition-colors">&lt;</span>
+          <span>
+            MM<span className="text-[var(--accent)]">/</span>
+          </span>
+          <span className="text-[var(--accent)]/80 group-hover:text-[var(--accent)] transition-colors">&gt;</span>
         </button>
 
         {/* Telemetry status badge (shown at tablet widths where nav links collapse into drawer) */}
@@ -112,7 +122,7 @@ export default function Nav() {
         <div className="hidden xl:flex items-center gap-2 min-w-0">
           <ul className="flex items-center gap-0.5 font-mono text-[0.77rem]">
             {NAV_ITEMS.map(({ id, label }) => {
-              const isActive = active === id;
+              const isActive = effectiveActive === id;
               return (
                 <li key={id} className="shrink-0">
                   <button
@@ -151,8 +161,9 @@ export default function Nav() {
           </a>
         </div>
 
-        {/* Single Theme Toggle + Mobile Hamburger */}
+        {/* Voice Guide + Single Theme Toggle + Mobile Hamburger */}
         <div className="shrink-0 flex items-center gap-2">
+          <VoiceGuideButton />
           <ThemeToggle />
           <button
             id="mobile-menu-btn"
@@ -197,7 +208,7 @@ export default function Nav() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.04, duration: 0.2 }}
                   className={`text-left py-2.5 border-b border-[var(--border-subtle)] transition-colors ${
-                    active === id
+                    effectiveActive === id
                       ? "text-[var(--accent)] font-bold"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
