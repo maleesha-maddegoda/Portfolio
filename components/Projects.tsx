@@ -84,7 +84,7 @@ function enrichAndDeduplicate(projects: MinorProject[]): MinorProject[] {
       description: curated?.description || project.description,
       tags: curated && curated.tags.length > 0 ? curated.tags : project.tags,
       category: curated?.category || project.category,
-      imageUrl: project.imageUrl || curatedImage,
+      imageUrl: project.imageUrl || curated?.imageUrl || curatedImage,
       live: project.live || curated?.live,
     });
   }
@@ -97,8 +97,11 @@ function enrichAndDeduplicate(projects: MinorProject[]): MinorProject[] {
  * or an auto-generated high-contrast HUD showcase card for any public repo synced from GitHub.
  */
 function ProjectShowcaseBanner({ project }: { project: MinorProject }) {
+  const key = normalizeRepoKey(project.github, project.title);
   const posterUrl =
-    project.imageUrl || CURATED_POSTER_BY_KEY.get(normalizeRepoKey(project.github, project.title));
+    project.imageUrl ||
+    CURATED_FALLBACK_BY_KEY.get(key)?.imageUrl ||
+    CURATED_POSTER_BY_KEY.get(key);
 
   if (posterUrl) {
     return (

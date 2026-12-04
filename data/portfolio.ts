@@ -165,7 +165,7 @@ export const featuredProjects: FeaturedProject[] = [
       "Designed an agricultural health platform combining EfficientNet-B0 crop-leaf disease classification with OpenCV/HSV lesion-severity estimation. The platform also incorporates multilingual AI advisory and geospatial outbreak monitoring.",
     longDescription:
       "Built for field-ready crop pathology triage across PyTorch inference APIs and real-time spatial telemetry.",
-    imageUrl: "/projects/agrinova-showcase.png",
+    imageUrl: "/projects/agrinova-showcase.jpg",
     tags: ["PyTorch", "FastAPI", "React", "OpenCV", "Google Gemini", "Supabase", "PostgreSQL"],
     github: "https://github.com/maleesha-maddegoda/agrinova-ai",
     role: "Lead AI & Full-Stack Engineer",
@@ -178,7 +178,7 @@ export const featuredProjects: FeaturedProject[] = [
       "Built a web-based Earth-science analytics platform using NASA POWER and MERRA-2 datasets. Its analysis includes spatial methods and statistical trend testing such as OLS and Mann–Kendall with multiple-testing correction.",
     longDescription:
       "Containerized climate telemetry backend with Redis query caching and interactive trend visualization.",
-    imageUrl: "/projects/earthscope-showcase.png",
+    imageUrl: "/projects/earthscope-showcase.jpg",
     tags: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "Docker"],
     github: "https://github.com/maleesha-maddegoda/Earth-Scope",
     role: "ML & Data Pipeline Developer",
@@ -191,7 +191,7 @@ export const featuredProjects: FeaturedProject[] = [
       "Created a legal-document analysis application for clause-risk assessment, document summarisation and deadline extraction, with Google Calendar synchronisation.",
     longDescription:
       "Structured LLM contract auditing workflow backed by FastAPI validation and MySQL persistence.",
-    imageUrl: "/projects/legalmind-showcase.png",
+    imageUrl: "/projects/legalmind-showcase.jpg",
     tags: ["React", "FastAPI", "Google Gemini", "MySQL", "Google Calendar API"],
     github: "https://github.com/maleesha-maddegoda/legal-mind-ai",
     role: "AI & Backend Architect",
@@ -221,6 +221,7 @@ export const minorProjects: MinorProject[] = [
     tags: ["PyTorch", "FastAPI", "React", "OpenCV", "Google Gemini", "Supabase", "PostgreSQL"],
     category: "AI / ML",
     github: "https://github.com/maleesha-maddegoda/agrinova-ai",
+    imageUrl: "/projects/agrinova-showcase.jpg",
     stars: 0,
   },
   {
@@ -230,6 +231,7 @@ export const minorProjects: MinorProject[] = [
     tags: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "Docker"],
     category: "AI / ML",
     github: "https://github.com/maleesha-maddegoda/Earth-Scope",
+    imageUrl: "/projects/earthscope-showcase.jpg",
     stars: 0,
   },
   {
@@ -239,6 +241,7 @@ export const minorProjects: MinorProject[] = [
     tags: ["React", "FastAPI", "Google Gemini", "MySQL", "Google Calendar API"],
     category: "Fullstack",
     github: "https://github.com/maleesha-maddegoda/legal-mind-ai",
+    imageUrl: "/projects/legalmind-showcase.jpg",
     stars: 0,
   },
   {
@@ -248,6 +251,7 @@ export const minorProjects: MinorProject[] = [
     tags: ["TypeScript", "React", "Node.js", "Express"],
     category: "Fullstack",
     github: "https://github.com/maleesha-maddegoda/romeo-and-juliet",
+    imageUrl: "/projects/romeo-juliet-showcase.jpg",
     stars: 0,
   },
   {
@@ -257,6 +261,7 @@ export const minorProjects: MinorProject[] = [
     tags: ["React Native", "Expo", "Node.js", "Express", "MongoDB", "JWT"],
     category: "Mobile App",
     github: "https://github.com/maleesha-maddegoda/intermission-cinema-app",
+    imageUrl: "/projects/intermission-showcase.jpg",
     stars: 0,
   },
   {
@@ -267,6 +272,7 @@ export const minorProjects: MinorProject[] = [
     category: "Web Development",
     github: "https://github.com/maleesha-maddegoda/Portfolio",
     live: "https://maleesha-maddegoda.vercel.app",
+    imageUrl: "/projects/portfolio-showcase.jpg",
     stars: 0,
   },
 ];
