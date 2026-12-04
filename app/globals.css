@@ -614,8 +614,19 @@ button:hover .arrow-nudge,
   bottom: var(--vee-lift, 10px);
 }
 
+/* Voice Guide synchronized spotlight highlight (outline & glow only; preserves text styles) */
+[data-voice-highlighted="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  box-shadow: 0 0 0 4px var(--accent-highlight), 0 0 28px var(--accent-glow) !important;
+  transition: outline-color 220ms ease, box-shadow 220ms ease;
+}
+
 /* Mobile-only (< 768px) responsiveness, safe-area clearance, and touch performance */
 @media (max-width: 767px) {
+  [data-voice-highlighted="true"] {
+    outline-offset: 3px;
+  }
   section[id],
   div[id="contact"] {
     scroll-margin-top: 84px;

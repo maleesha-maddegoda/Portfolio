@@ -100,6 +100,13 @@ export default function Achievements() {
         {achievements.map((item, i) => (
           <motion.article
             key={item.title}
+            data-voice-cue={
+              i === 0
+                ? "achievement-nasa"
+                : i === 1
+                ? "achievement-tensorforge"
+                : "achievement-codearena"
+            }
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

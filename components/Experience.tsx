@@ -28,6 +28,7 @@ export default function Experience() {
             {experience.map((item, i) => (
               <motion.div
                 key={item.role}
+                data-voice-cue="experience-internship"
                 initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -97,6 +98,7 @@ export default function Experience() {
             {education.map((item, i) => (
               <motion.div
                 key={item.degree}
+                data-voice-cue={i === 0 ? "experience-sliit" : "experience-mrc"}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}

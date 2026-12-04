@@ -175,6 +175,18 @@ export default function VoiceGuidePanel() {
                 {guide.activeSectionTitle}
               </div>
 
+              {guide.activeCue && (
+                <div
+                  data-testid="voice-guide-active-cue"
+                  className="border border-[var(--border-accent)] bg-[var(--accent-highlight)] px-2.5 py-1.5 font-mono text-[10px] leading-snug text-[var(--text-primary)]"
+                >
+                  <span className="font-bold uppercase tracking-wider text-[var(--accent)]">
+                    Spotlight {guide.activeCueIndex + 1}/{guide.activeSectionCues.length}:{" "}
+                  </span>
+                  <span>{guide.activeCue.label} — {guide.activeCue.summary}</span>
+                </div>
+              )}
+
               {/* Section / Narration Progress Bar */}
               <div
                 aria-label="Narration progress"
@@ -245,6 +257,22 @@ export default function VoiceGuidePanel() {
 
               <button
                 type="button"
+                data-testid="tour-current-section"
+                onClick={() => guide.startSectionTour(guide.activeSectionId)}
+                disabled={!guide.isSupported}
+                className={`col-span-2 px-3 py-2 border font-mono text-[11px] font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+                  guide.mode === "section" && isPlaybackActive
+                    ? "border-[var(--accent)] bg-[var(--accent-highlight)] text-[var(--accent)]"
+                    : "border-[var(--border-accent)] bg-[var(--surface-secondary)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
+                }`}
+              >
+                {guide.mode === "section" && isPlaybackActive
+                  ? `Touring Section: ${guide.activeSectionTitle}`
+                  : `Tour This Section Only`}
+              </button>
+
+              <button
+                type="button"
                 onClick={guide.previousSection}
                 className="px-3 py-2 border border-[var(--border-color)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] font-mono text-[11px] font-semibold uppercase tracking-wider hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
               >
@@ -277,6 +305,63 @@ export default function VoiceGuidePanel() {
                 Stop
               </button>
             </div>
+
+            {/* Section Key Points / In-Section Highlights */}
+            {guide.activeSectionCues.length > 0 && (
+              <div data-testid="voice-guide-keypoints" className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                    Key Points · {guide.activeSectionCues.length}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={guide.previousCue}
+                      aria-label="Previous key point"
+                      className="px-2 py-0.5 border border-[var(--border-color)] bg-[var(--surface-secondary)] font-mono text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      Prev Point
+                    </button>
+                    <button
+                      type="button"
+                      onClick={guide.nextCue}
+                      aria-label="Next key point"
+                      className="px-2 py-0.5 border border-[var(--border-color)] bg-[var(--surface-secondary)] font-mono text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      Next Point
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  {guide.activeSectionCues.map((cue, idx) => {
+                    const isCueActive = idx === guide.activeCueIndex;
+                    return (
+                      <button
+                        key={cue.id}
+                        type="button"
+                        data-testid={`voice-cue-btn-${cue.id}`}
+                        onClick={() => guide.jumpToCue(idx, guide.isSupported)}
+                        className={`w-full text-left px-2.5 py-1.5 border font-mono text-[10px] transition-colors flex items-center justify-between gap-2 ${
+                          isCueActive
+                            ? "border-[var(--accent)] bg-[var(--accent-highlight)] text-[var(--accent)] font-bold"
+                            : "border-[var(--border-color)] bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        <span className="truncate">
+                          0{idx + 1} · {cue.label}
+                        </span>
+                        {isCueActive && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)] animate-pulse"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Quick Section Jump Pills */}
             <div>

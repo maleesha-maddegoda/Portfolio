@@ -178,6 +178,7 @@ export default function Contact() {
           <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-12 lg:gap-x-16 max-md:gap-8 items-start">
             {/* Details & Links */}
             <motion.div
+              data-voice-cue="contact-links"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -251,6 +252,7 @@ export default function Contact() {
 
             {/* Transmission Form */}
             <motion.form
+              data-voice-cue="contact-form"
               onSubmit={handleSubmit}
               noValidate
               className="bg-[var(--surface-primary)] p-8 max-md:p-5 min-w-0 border border-[var(--border-color)] relative shadow-[var(--shadow-card)] grid gap-4"

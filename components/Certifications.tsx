@@ -67,6 +67,9 @@ export default function Certifications() {
           return (
             <motion.div
               key={cert.title}
+              data-voice-cue={
+                i === 0 ? "cert-sliit" : i <= 3 ? "cert-google" : "cert-cisco-uom"
+              }
               initial={{ opacity: 0, y: 35 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

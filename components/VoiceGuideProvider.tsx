@@ -16,6 +16,7 @@ import {
   VOICE_SECTION_MAP,
   VOICE_TOUR_SECTIONS,
   getStudioAudioUrl,
+  type VoiceHighlightCue,
   type VoiceLanguage,
   type VoiceSectionId,
 } from "@/data/voiceGuide";
@@ -62,6 +63,10 @@ export interface VoiceGuideContextValue {
   activeSectionIndex: number;
   totalSections: number;
   activeSectionTitle: string;
+  activeSectionCues: VoiceHighlightCue[];
+  activeCue: VoiceHighlightCue | null;
+  activeCueIndex: number;
+  activeHighlightId: string | null;
   progress: number;
   autoScroll: boolean;
   setAutoScroll: (enabled: boolean) => void;
@@ -76,7 +81,11 @@ export interface VoiceGuideContextValue {
   notice: string | null;
   announcement: string;
   startTour: (startIndex?: number) => void;
+  startSectionTour: (sectionId?: VoiceSectionId) => void;
   listenToSection: (sectionId: VoiceSectionId) => void;
+  jumpToCue: (cueIndex: number, autoPlay?: boolean) => void;
+  nextCue: () => void;
+  previousCue: () => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
@@ -115,6 +124,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   const [audioProgress, setAudioProgress] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [studioTemporarilyDisabled, setStudioTemporarilyDisabled] = useState(false);
+  const [manualCueIndex, setManualCueIndex] = useState<number | null>(null);
 
   const studioCapable = useSyncExternalStore(
     subscribeNoop,
@@ -142,8 +152,18 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   const playbackEngineRef = useRef<VoicePlaybackEngine>("browser");
   const runTokenRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const pendingAudioSeekRatioRef = useRef<number | null>(null);
+  const highlightedElementsRef = useRef<Element[]>([]);
+  const forceScrollNextHighlightRef = useRef(false);
   const speakSectionAtRef = useRef<
-    ((index: number, mode: "tour" | "section", lang?: VoiceLanguage, scroll?: boolean) => void) | null
+    | ((
+        index: number,
+        mode: "tour" | "section",
+        lang?: VoiceLanguage,
+        scroll?: boolean,
+        startRatio?: number
+      ) => void)
+    | null
   >(null);
 
   useEffect(() => {
@@ -194,7 +214,9 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
   const stop = useCallback(() => {
     runTokenRef.current += 1;
     modeRef.current = "idle";
+    pendingAudioSeekRatioRef.current = null;
     setMode("idle");
+    setManualCueIndex(null);
     setTourCompleted(false);
     teardownAudio();
     setAudioProgress(0);
@@ -209,7 +231,8 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       index: number,
       targetMode: "tour" | "section",
       targetLang: VoiceLanguage,
-      token: number
+      token: number,
+      startRatio = 0
     ) => {
       const section = VOICE_TOUR_SECTIONS[index];
       const localized = section.translations[targetLang];
@@ -217,6 +240,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
         text: localized.script,
         language: targetLang,
         rate: playbackRateRef.current * 0.96,
+        startRatio,
         onComplete: () => {
           if (runTokenRef.current !== token) return;
           if (modeRef.current === "tour") {
@@ -226,12 +250,14 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
             } else {
               modeRef.current = "idle";
               setMode("idle");
+              setManualCueIndex(null);
               setTourCompleted(true);
               setAnnouncement("Portfolio voice tour completed.");
             }
           } else {
             modeRef.current = "idle";
             setMode("idle");
+            setManualCueIndex(null);
             setAnnouncement(`Finished narrating ${localized.title}.`);
           }
         },
@@ -239,12 +265,14 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
           if (runTokenRef.current !== token) return;
           modeRef.current = "idle";
           setMode("idle");
+          setManualCueIndex(null);
         },
       });
 
       if (!started) {
         modeRef.current = "idle";
         setMode("idle");
+        setManualCueIndex(null);
       } else {
         setAnnouncement(
           `Narrating section ${index + 1} of ${VOICE_TOUR_SECTIONS.length}: ${localized.title}.`
@@ -259,23 +287,27 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       index: number,
       targetMode: "tour" | "section",
       targetLang: VoiceLanguage = languageRef.current,
-      shouldScroll = targetMode === "tour"
+      shouldScroll = targetMode === "tour",
+      startRatio = 0
     ) => {
       const clampedIndex = Math.max(0, Math.min(VOICE_TOUR_SECTIONS.length - 1, index));
       const section = VOICE_TOUR_SECTIONS[clampedIndex];
       const localized = section.translations[targetLang];
       const token = runTokenRef.current + 1;
       runTokenRef.current = token;
+      const clampedRatio = Math.max(0, Math.min(0.95, startRatio));
 
       modeRef.current = targetMode;
       activeIndexRef.current = clampedIndex;
+      pendingAudioSeekRatioRef.current = clampedRatio > 0 ? clampedRatio : null;
       setMode(targetMode);
       setActiveIndex(clampedIndex);
+      setManualCueIndex(null);
       setTourCompleted(false);
       teardownAudio();
       stopSpeech();
       setAudioError(null);
-      setAudioProgress(0);
+      setAudioProgress(Math.round(clampedRatio * 100));
 
       if (shouldScroll && autoScrollRef.current) {
         scrollToSectionElement(section.domId);
@@ -293,22 +325,36 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
           `Narrating section ${clampedIndex + 1} of ${VOICE_TOUR_SECTIONS.length}: ${localized.title}.`
         );
 
+        const applyPendingSeek = () => {
+          const ratio = pendingAudioSeekRatioRef.current;
+          if (ratio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+            pendingAudioSeekRatioRef.current = null;
+            try {
+              audio.currentTime = Math.min(audio.duration - 0.1, ratio * audio.duration);
+            } catch {
+              // ignore seek error before metadata
+            }
+          }
+        };
+
         const fallbackToBrowserSpeech = () => {
           if (runTokenRef.current !== token) return;
           teardownAudio();
           setAudioStatus("idle");
           setStudioTemporarilyDisabled(true);
           playbackEngineRef.current = "browser";
-          speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token);
+          speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token, clampedRatio);
         };
 
         audio.onplaying = () => {
           if (runTokenRef.current !== token) return;
+          applyPendingSeek();
           setAudioStatus("speaking");
         };
 
         audio.ontimeupdate = () => {
           if (runTokenRef.current !== token) return;
+          applyPendingSeek();
           if (Number.isFinite(audio.duration) && audio.duration > 0) {
             const pct = Math.min(100, Math.round((audio.currentTime / audio.duration) * 100));
             setAudioProgress(pct);
@@ -319,6 +365,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
           if (runTokenRef.current !== token) return;
           teardownAudio();
           setAudioProgress(100);
+          setManualCueIndex(null);
           if (modeRef.current === "tour") {
             const nextIdx = activeIndexRef.current + 1;
             if (nextIdx < VOICE_TOUR_SECTIONS.length) {
@@ -371,7 +418,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token);
+      speakWithBrowserEngine(clampedIndex, targetMode, targetLang, token, clampedRatio);
     },
     [preferBrowserVoice, scrollToSectionElement, speakWithBrowserEngine, stopSpeech, studioCapable, teardownAudio]
   );
@@ -386,6 +433,18 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
       speakSectionAt(idx, "tour", languageRef.current, true);
     },
     [speakSectionAt, tourCompleted]
+  );
+
+  const startSectionTour = useCallback(
+    (sectionId?: VoiceSectionId) => {
+      const idx = sectionId
+        ? VOICE_TOUR_SECTIONS.findIndex((s) => s.id === sectionId)
+        : activeIndexRef.current;
+      if (idx === -1) return;
+      forceScrollNextHighlightRef.current = true;
+      speakSectionAt(idx, "section", languageRef.current, true);
+    },
+    [speakSectionAt]
   );
 
   const activeRawStatus: SpeechPlaybackStatus =
@@ -488,6 +547,7 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     } else {
       activeIndexRef.current = nextIdx;
       setActiveIndex(nextIdx);
+      setManualCueIndex(null);
       setTourCompleted(false);
     }
   }, [activeRawStatus, speakSectionAt]);
@@ -508,9 +568,77 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     } else {
       activeIndexRef.current = prevIdx;
       setActiveIndex(prevIdx);
+      setManualCueIndex(null);
       setTourCompleted(false);
     }
   }, [activeRawStatus, speakSectionAt]);
+
+  const jumpToCue = useCallback(
+    (cueIndex: number, autoPlay = false) => {
+      const section = VOICE_TOUR_SECTIONS[activeIndexRef.current] ?? VOICE_TOUR_SECTIONS[0];
+      const cues = section.cues;
+      if (cues.length === 0) return;
+
+      const clampedCue = Math.max(0, Math.min(cues.length - 1, cueIndex));
+      const cue = cues[clampedCue];
+      forceScrollNextHighlightRef.current = true;
+      setManualCueIndex(clampedCue);
+      setAnnouncement(`Highlighting ${cue.label}: ${cue.summary}`);
+
+      const isCurrentlyPlaying =
+        activeRawStatus === "speaking" || activeRawStatus === "paused";
+
+      if (isCurrentlyPlaying || autoPlay) {
+        const ratio = Math.max(0, Math.min(0.95, cue.startPct / 100));
+        if (audioRef.current && Number.isFinite(audioRef.current.duration) && audioRef.current.duration > 0) {
+          try {
+            audioRef.current.currentTime = ratio * audioRef.current.duration;
+          } catch {
+            // ignore seek error
+          }
+          setAudioProgress(cue.startPct);
+          if (activeRawStatus === "paused") {
+            resume();
+          }
+          return;
+        }
+        const targetMode = modeRef.current === "tour" ? "tour" : "section";
+        speakSectionAt(activeIndexRef.current, targetMode, languageRef.current, false, ratio);
+        setManualCueIndex(clampedCue);
+      }
+    },
+    [activeRawStatus, resume, speakSectionAt]
+  );
+
+  const nextCue = useCallback(() => {
+    const section = VOICE_TOUR_SECTIONS[activeIndexRef.current] ?? VOICE_TOUR_SECTIONS[0];
+    if (section.cues.length === 0) return;
+    const progressPct = playbackEngineRef.current === "studio" ? audioProgress : speech.progress;
+    const isPlaybackActive = activeRawStatus === "speaking" || activeRawStatus === "paused";
+    const autoIdx = isPlaybackActive
+      ? section.cues.findIndex(
+          (c, i) => progressPct >= c.startPct && (progressPct < c.endPct || i === section.cues.length - 1)
+        )
+      : -1;
+    const currentIdx = manualCueIndex ?? (autoIdx >= 0 ? autoIdx : -1);
+    const nextIdx = currentIdx + 1 < section.cues.length ? currentIdx + 1 : 0;
+    jumpToCue(nextIdx, isPlaybackActive);
+  }, [activeRawStatus, audioProgress, jumpToCue, manualCueIndex, speech.progress]);
+
+  const previousCue = useCallback(() => {
+    const section = VOICE_TOUR_SECTIONS[activeIndexRef.current] ?? VOICE_TOUR_SECTIONS[0];
+    if (section.cues.length === 0) return;
+    const progressPct = playbackEngineRef.current === "studio" ? audioProgress : speech.progress;
+    const isPlaybackActive = activeRawStatus === "speaking" || activeRawStatus === "paused";
+    const autoIdx = isPlaybackActive
+      ? section.cues.findIndex(
+          (c, i) => progressPct >= c.startPct && (progressPct < c.endPct || i === section.cues.length - 1)
+        )
+      : -1;
+    const currentIdx = manualCueIndex ?? (autoIdx >= 0 ? autoIdx : 0);
+    const prevIdx = currentIdx - 1 >= 0 ? currentIdx - 1 : section.cues.length - 1;
+    jumpToCue(prevIdx, isPlaybackActive);
+  }, [activeRawStatus, audioProgress, jumpToCue, manualCueIndex, speech.progress]);
 
   const setLanguage = useCallback(
     (nextLang: VoiceLanguage) => {
@@ -584,9 +712,84 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
 
   const activeSection = VOICE_TOUR_SECTIONS[activeIndex] ?? VOICE_TOUR_SECTIONS[0];
   const activeLocalized = activeSection.translations[language];
+  const activeSectionCues = activeSection.cues;
+  const activeProgress = playbackEngine === "studio" ? audioProgress : speech.progress;
 
   const effectiveStatus: SpeechPlaybackStatus =
     tourCompleted && activeRawStatus === "idle" ? "completed" : activeRawStatus;
+
+  const isPlaybackRunning =
+    effectiveStatus === "speaking" || effectiveStatus === "paused";
+
+  const computedCueIndex = useMemo(() => {
+    if (!isPlaybackRunning || activeSectionCues.length === 0) return -1;
+    const found = activeSectionCues.findIndex(
+      (cue, idx) =>
+        activeProgress >= cue.startPct &&
+        (activeProgress < cue.endPct || idx === activeSectionCues.length - 1)
+    );
+    return found >= 0 ? found : 0;
+  }, [activeProgress, activeSectionCues, isPlaybackRunning]);
+
+  // Keep manual cue override until playback advances naturally past it
+  const resolvedCueIndex =
+    manualCueIndex !== null && (!isPlaybackRunning || computedCueIndex <= manualCueIndex)
+      ? manualCueIndex
+      : computedCueIndex;
+
+  const activeCue =
+    resolvedCueIndex >= 0 && resolvedCueIndex < activeSectionCues.length
+      ? activeSectionCues[resolvedCueIndex]
+      : null;
+  const activeHighlightId = activeCue?.id ?? null;
+
+  // Apply and clean up DOM spotlight highlights on matching [data-voice-cue] elements
+  useEffect(() => {
+    for (const el of highlightedElementsRef.current) {
+      el.removeAttribute("data-voice-highlighted");
+    }
+    highlightedElementsRef.current = [];
+
+    if (!activeHighlightId || typeof document === "undefined") {
+      forceScrollNextHighlightRef.current = false;
+      return;
+    }
+
+    const targets = Array.from(
+      document.querySelectorAll(`[data-voice-cue="${activeHighlightId}"]`)
+    );
+    for (const el of targets) {
+      el.setAttribute("data-voice-highlighted", "true");
+    }
+    highlightedElementsRef.current = targets;
+
+    const shouldForce = forceScrollNextHighlightRef.current;
+    forceScrollNextHighlightRef.current = false;
+
+    if (targets.length > 0 && (autoScrollRef.current || shouldForce)) {
+      const first = targets[0];
+      const rect = first.getBoundingClientRect();
+      const topSafe = 88;
+      const bottomSafe = window.innerHeight - 96;
+      const comfortablyVisible = rect.top >= topSafe && rect.bottom <= bottomSafe;
+
+      if (shouldForce || !comfortablyVisible) {
+        if (typeof first.scrollIntoView === "function") {
+          first.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+            block: "center",
+          });
+        }
+      }
+    }
+
+    return () => {
+      for (const el of highlightedElementsRef.current) {
+        el.removeAttribute("data-voice-highlighted");
+      }
+      highlightedElementsRef.current = [];
+    };
+  }, [activeHighlightId]);
 
   const isRoboticFallbackVoice =
     playbackEngine === "browser" && isLegacyRoboticVoice(speech.selectedVoice);
@@ -608,7 +811,11 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     activeSectionIndex: activeIndex,
     totalSections: VOICE_TOUR_SECTIONS.length,
     activeSectionTitle: activeLocalized.title,
-    progress: playbackEngine === "studio" ? audioProgress : speech.progress,
+    activeSectionCues,
+    activeCue,
+    activeCueIndex: resolvedCueIndex,
+    activeHighlightId,
+    progress: activeProgress,
     autoScroll,
     setAutoScroll,
     isSupported: playbackEngine === "studio" ? true : speech.isSupported,
@@ -622,7 +829,11 @@ export function VoiceGuideProvider({ children }: { children: ReactNode }) {
     notice: playbackEngine === "studio" ? null : speech.notice,
     announcement,
     startTour,
+    startSectionTour,
     listenToSection,
+    jumpToCue,
+    nextCue,
+    previousCue,
     pause,
     resume,
     stop,

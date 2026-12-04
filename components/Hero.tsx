@@ -162,30 +162,32 @@ export default function Hero() {
             <SectionListenButton sectionId="home" className="pointer-events-auto" />
           </div>
 
-          {/* Professional Role Title */}
-          <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs md:text-sm font-semibold tracking-[0.2em] uppercase text-[var(--accent)]">
-            <span>AI &amp; ML ENGINEER</span>
-            <span className="text-[var(--text-muted)]">{"//"}</span>
-            <span>FULL-STACK DEVELOPER</span>
+          <div data-voice-cue="home-identity">
+            {/* Professional Role Title */}
+            <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs md:text-sm font-semibold tracking-[0.2em] uppercase text-[var(--accent)]">
+              <span>AI &amp; ML ENGINEER</span>
+              <span className="text-[var(--text-muted)]">{"//"}</span>
+              <span>FULL-STACK DEVELOPER</span>
+            </div>
+
+            {/* Giant Hero Headline */}
+            <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[var(--text-primary)] max-w-full">
+              {firstName}
+              <span
+                className="block"
+                style={{
+                  color: "var(--bg-primary)",
+                  WebkitTextStroke: "3.5px var(--accent)",
+                  paintOrder: "stroke fill",
+                }}
+              >
+                {lastName}.
+              </span>
+            </h1>
           </div>
 
-          {/* Giant Hero Headline */}
-          <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[var(--text-primary)] max-w-full">
-            {firstName}
-            <span
-              className="block"
-              style={{
-                color: "var(--bg-primary)",
-                WebkitTextStroke: "3.5px var(--accent)",
-                paintOrder: "stroke fill",
-              }}
-            >
-              {lastName}.
-            </span>
-          </h1>
-
           {/* Typewriter + bio, then CTAs */}
-          <div className="flex flex-col gap-[clamp(16px,3vh,28px)] mt-[clamp(16px,3vh,28px)]">
+          <div data-voice-cue="home-focus" className="flex flex-col gap-[clamp(16px,3vh,28px)] mt-[clamp(16px,3vh,28px)]">
             <div>
               <div className="font-mono text-base sm:text-lg lg:text-xl font-medium max-md:min-h-[3.6rem] max-md:h-auto md:h-[2.2rem] md:overflow-hidden mb-3 flex items-start sm:items-center gap-2">
                 <span className="text-[var(--accent)] font-bold">&gt;</span>

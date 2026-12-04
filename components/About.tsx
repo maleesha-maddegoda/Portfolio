@@ -145,6 +145,7 @@ export default function About() {
 
         {/* ── Bio Terminal Cell ── */}
         <motion.div
+          data-voice-cue="about-bio"
           className="col-span-1 min-[360px]:col-span-2 lg:col-span-8 p-7 max-md:p-5 max-md:pt-9 md:p-9 bg-[var(--surface-primary)] border border-[var(--border-color)] relative shadow-[var(--shadow-card)] min-w-0"
           custom={1}
           variants={fadeUp}
@@ -179,6 +180,7 @@ export default function About() {
         {heroStats.map((stat, i) => (
           <motion.div
             key={stat.label}
+            data-voice-cue="about-stats"
             custom={i + 2}
             variants={fadeUp}
             initial="hidden"
@@ -203,6 +205,7 @@ export default function About() {
 
         {/* ── Active Neural-Network Tooling ── */}
         <motion.div
+          data-voice-cue="about-capabilities"
           className="col-span-1 min-[360px]:col-span-2 lg:col-span-12 p-6 max-md:p-5 md:p-7 bg-[var(--bg-secondary)] border border-[var(--border-color)]"
           custom={6}
           variants={fadeUp}

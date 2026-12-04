@@ -580,4 +580,64 @@ describe("Phase 16 — Interactive Portfolio Voice Guide", () => {
       });
     }
   });
+
+  it("highlights key points inside a section during full tour and separate section tour", async () => {
+    const mock = installSpeechMock([
+      { name: "Microsoft Andrew Online (Natural)", lang: "en-US", voiceURI: "andrew" },
+    ]);
+
+    renderWithGuide(
+      <div>
+        <div data-testid="cue-home-identity" data-voice-cue="home-identity" />
+        <div data-testid="cue-home-focus" data-voice-cue="home-focus" />
+        <div data-testid="cue-about-bio" data-voice-cue="about-bio" />
+      </div>
+    );
+
+    fireEvent.click(screen.getByTestId("voice-guide-toggle"));
+
+    // Start Tour highlights point 1 (home-identity) immediately
+    fireEvent.click(screen.getByRole("button", { name: /^Start Tour$/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cue-home-identity")).toHaveAttribute("data-voice-highlighted", "true");
+      expect(screen.getByTestId("voice-guide-active-cue")).toHaveTextContent(/Role & Identity/i);
+    });
+
+    // Advancing past first sentence updates highlight to home-focus (50-100%)
+    act(() => {
+      mock.completeCurrent();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("cue-home-focus")).toHaveAttribute("data-voice-highlighted", "true");
+      expect(screen.getByTestId("cue-home-identity")).not.toHaveAttribute("data-voice-highlighted");
+    });
+
+    // Next Section switches to About Me and highlights about-bio; Stop clears highlights
+    fireEvent.click(screen.getByRole("button", { name: /^Next Section$/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cue-about-bio")).toHaveAttribute("data-voice-highlighted", "true");
+    });
+
+    // Separate in-section tour & manual Next/Prev Point stepping inside About Me
+    fireEvent.click(screen.getByTestId("tour-current-section"));
+    expect(screen.getByTestId("tour-current-section")).toHaveTextContent(/Touring Section: About Me/i);
+    expect(screen.getByTestId("voice-guide-active-cue")).toHaveTextContent(/Academic Profile/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /Next key point/i }));
+    expect(screen.getByTestId("voice-guide-active-cue")).toHaveTextContent(/Key Metrics/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /Previous key point/i }));
+    expect(screen.getByTestId("voice-guide-active-cue")).toHaveTextContent(/Academic Profile/i);
+
+    // Clicking a specific key point pill highlights it immediately
+    fireEvent.click(screen.getByTestId("voice-cue-btn-about-capabilities"));
+    expect(screen.getByTestId("voice-guide-active-cue")).toHaveTextContent(/Core Capabilities/i);
+
+    // Stop clears all active DOM highlights
+    fireEvent.click(screen.getByRole("button", { name: /^Stop$/i }));
+    await waitFor(() => {
+      expect(screen.queryByTestId("voice-guide-active-cue")).not.toBeInTheDocument();
+      expect(screen.getByTestId("cue-about-bio")).not.toHaveAttribute("data-voice-highlighted");
+    });
+  });
 });

@@ -9,6 +9,7 @@ import {
   type MinorProject,
 } from "@/data/portfolio";
 import SectionHeader from "@/components/SectionHeader";
+import { useOptionalVoiceGuide } from "@/components/VoiceGuideProvider";
 
 function GitHubIcon() {
   return (
@@ -239,6 +240,16 @@ export default function Projects({
   const [syncError, setSyncError] = useState<string | null>(null);
   const inFlightRef = useRef(false);
   const reduceMotion = useReducedMotion();
+  const voiceGuide = useOptionalVoiceGuide();
+  const activeVoiceHighlightId = voiceGuide?.activeHighlightId ?? null;
+
+  useEffect(() => {
+    if (!activeVoiceHighlightId || !activeVoiceHighlightId.startsWith("project-")) return;
+    if (activeFilter !== "All") {
+      const id = window.setTimeout(() => setActiveFilter("All"), 0);
+      return () => window.clearTimeout(id);
+    }
+  }, [activeFilter, activeVoiceHighlightId]);
 
   const loadGitHubProjects = useCallback(
     async (signal?: AbortSignal, forceRefresh = false) => {
@@ -349,7 +360,7 @@ export default function Projects({
         ) : (
           <>
             {/* Live GitHub Sync Telemetry + Category Filter Controls */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-6 max-md:mb-10 max-md:pb-5 border-b border-[var(--border-color)]">
+            <div data-voice-cue="projects-sync" className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-6 max-md:mb-10 max-md:pb-5 border-b border-[var(--border-color)]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -428,11 +439,18 @@ export default function Projects({
                   {filteredProjects.map((project, idx) => {
                     const isReversed = idx % 2 === 1;
                     const num = String(idx + 1).padStart(2, "0");
+                    const repoSlug =
+                      project.github.replace(/\/+$/, "").split("/").pop()?.toLowerCase() || "";
+                    const projectCueId = repoSlug ? `project-${repoSlug}` : undefined;
+                    const isVoiceHighlighted =
+                      Boolean(projectCueId) && activeVoiceHighlightId === projectCueId;
 
                     return (
                       <motion.article
                         layout
                         key={project.github || project.title}
+                        data-voice-cue={projectCueId}
+                        data-voice-highlighted={isVoiceHighlighted ? "true" : undefined}
                         initial={{ opacity: 0, y: 28 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.97 }}

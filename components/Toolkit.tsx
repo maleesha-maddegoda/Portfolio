@@ -1,17 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { skills } from "@/data/portfolio";
 import { SKILL_ICON_MAP } from "@/data/skillIcons";
 import SectionHeader from "@/components/SectionHeader";
 import { useTheme } from "@/components/ThemeProvider";
+import { useOptionalVoiceGuide } from "@/components/VoiceGuideProvider";
+
+const TOOLKIT_CUE_IDS = [
+  "skills-languages",
+  "skills-ai-ml",
+  "skills-web",
+  "skills-databases",
+  "skills-tools",
+] as const;
 
 export default function Toolkit() {
   const [activeCategory, setActiveCategory] = useState(0);
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const voiceGuide = useOptionalVoiceGuide();
+  const voiceTabIndex = voiceGuide?.activeCue?.toolkitTabIndex;
+  const activeVoiceHighlightId = voiceGuide?.activeHighlightId ?? null;
+
+  useEffect(() => {
+    if (typeof voiceTabIndex === "number" && voiceTabIndex >= 0 && voiceTabIndex < skills.length) {
+      const id = window.setTimeout(() => setActiveCategory(voiceTabIndex), 0);
+      return () => window.clearTimeout(id);
+    }
+  }, [voiceTabIndex]);
 
   return (
     <section id="skills" className="py-[120px] max-md:py-20 bg-[var(--bg-primary)] relative">
@@ -38,6 +57,12 @@ export default function Toolkit() {
               type="button"
               role="tab"
               aria-selected={activeCategory === i}
+              data-voice-cue={TOOLKIT_CUE_IDS[i]}
+              data-voice-highlighted={
+                TOOLKIT_CUE_IDS[i] && activeVoiceHighlightId === TOOLKIT_CUE_IDS[i]
+                  ? "true"
+                  : undefined
+              }
               onClick={() => setActiveCategory(i)}
               className={`relative flex items-center gap-2 px-4 py-2 max-md:shrink-0 max-md:whitespace-nowrap max-md:min-h-[44px] font-mono text-xs uppercase tracking-wider border overflow-hidden transition-all duration-200 ${
                 activeCategory === i
@@ -63,6 +88,12 @@ export default function Toolkit() {
             key={activeCategory}
             role="tabpanel"
             aria-label={skills[activeCategory].category}
+            data-voice-highlighted={
+              TOOLKIT_CUE_IDS[activeCategory] &&
+              activeVoiceHighlightId === TOOLKIT_CUE_IDS[activeCategory]
+                ? "true"
+                : undefined
+            }
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}

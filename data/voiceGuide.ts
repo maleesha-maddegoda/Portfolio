@@ -26,10 +26,22 @@ export interface LocalizedNarration {
   audioUrl?: string;
 }
 
+export interface VoiceHighlightCue {
+  id: string;
+  label: string;
+  summary: string;
+  /** Progress range (0-100) within the section narration when this point is spoken */
+  startPct: number;
+  endPct: number;
+  /** Optional Tech Stack tab index when cue targets a specific skill category */
+  toolkitTabIndex?: number;
+}
+
 export interface VoiceSectionScript {
   id: VoiceSectionId;
   domId: string;
   shortLabel: string;
+  cues: VoiceHighlightCue[];
   translations: Record<VoiceLanguage, LocalizedNarration>;
 }
 
@@ -68,6 +80,22 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "home",
     domId: "home",
     shortLabel: "Introduction",
+    cues: [
+      {
+        id: "home-identity",
+        label: "Role & Identity",
+        summary: "AI & ML Engineer and Full-Stack Developer based in Sri Lanka",
+        startPct: 0,
+        endPct: 50,
+      },
+      {
+        id: "home-focus",
+        label: "Mission & Actions",
+        summary: "Machine learning systems, computer vision pipelines & CTAs",
+        startPct: 50,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Introduction & Hero",
@@ -90,6 +118,29 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "about",
     domId: "about",
     shortLabel: "About Me",
+    cues: [
+      {
+        id: "about-bio",
+        label: "Academic Profile",
+        summary: "3rd-year B.Sc. (Hons) IT specializing in AI at SLIIT (2028)",
+        startPct: 0,
+        endPct: 45,
+      },
+      {
+        id: "about-stats",
+        label: "Key Metrics",
+        summary: "Flagship projects, academic year, specialization & location",
+        startPct: 45,
+        endPct: 75,
+      },
+      {
+        id: "about-capabilities",
+        label: "Core Capabilities",
+        summary: "Applied ML and full-stack tooling matrix",
+        startPct: 75,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "About Me",
@@ -112,6 +163,43 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "projects",
     domId: "projects",
     shortLabel: "Featured Projects",
+    cues: [
+      {
+        id: "projects-sync",
+        label: "Live GitHub Sync",
+        summary: "Public repositories synchronized directly from GitHub",
+        startPct: 0,
+        endPct: 18,
+      },
+      {
+        id: "project-agrinova-ai",
+        label: "AgriNova AI",
+        summary: "PyTorch leaf disease diagnosis, OpenCV severity & Gemini advisory",
+        startPct: 18,
+        endPct: 40,
+      },
+      {
+        id: "project-earth-scope",
+        label: "Earth Scope",
+        summary: "NASA POWER & MERRA-2 climate analytics with OLS & Mann-Kendall",
+        startPct: 40,
+        endPct: 62,
+      },
+      {
+        id: "project-legal-mind-ai",
+        label: "Legal Mind AI",
+        summary: "Clause-risk auditing, summarization & Google Calendar sync",
+        startPct: 62,
+        endPct: 82,
+      },
+      {
+        id: "project-intermission-cinema-app",
+        label: "Intermission App",
+        summary: "Full-stack React Native cinema reservation & seat-booking platform",
+        startPct: 82,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Featured Projects",
@@ -134,6 +222,48 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "skills",
     domId: "skills",
     shortLabel: "Technical Skills",
+    cues: [
+      {
+        id: "skills-languages",
+        label: "Languages",
+        summary: "Python, TypeScript, JavaScript, Java, C++, and SQL",
+        startPct: 0,
+        endPct: 32,
+        toolkitTabIndex: 0,
+      },
+      {
+        id: "skills-ai-ml",
+        label: "AI & ML Stack",
+        summary: "PyTorch, TensorFlow, OpenCV, YOLOv8, Scikit-Learn, Hugging Face & LangChain",
+        startPct: 32,
+        endPct: 66,
+        toolkitTabIndex: 1,
+      },
+      {
+        id: "skills-web",
+        label: "Web & Frameworks",
+        summary: "React, Next.js, FastAPI, Node.js, Express, Flask & Tailwind",
+        startPct: 66,
+        endPct: 80,
+        toolkitTabIndex: 2,
+      },
+      {
+        id: "skills-databases",
+        label: "Databases",
+        summary: "PostgreSQL, MySQL, MongoDB, Supabase, Redis & SQLite",
+        startPct: 80,
+        endPct: 90,
+        toolkitTabIndex: 3,
+      },
+      {
+        id: "skills-tools",
+        label: "Tools & Platforms",
+        summary: "Docker, Git, GitHub, Linux, Postman, VS Code & Vercel",
+        startPct: 90,
+        endPct: 100,
+        toolkitTabIndex: 4,
+      },
+    ],
     translations: {
       en: {
         title: "Technical Skills",
@@ -156,6 +286,29 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "experience",
     domId: "experience",
     shortLabel: "Education & Journey",
+    cues: [
+      {
+        id: "experience-internship",
+        label: "2026 Internship Goal",
+        summary: "Seeking AI/ML & Full-Stack Engineering internship opportunities",
+        startPct: 0,
+        endPct: 52,
+      },
+      {
+        id: "experience-sliit",
+        label: "SLIIT B.Sc. (Hons)",
+        summary: "IT specializing in Artificial Intelligence (2024–2028)",
+        startPct: 52,
+        endPct: 82,
+      },
+      {
+        id: "experience-mrc",
+        label: "A/L Technology Stream",
+        summary: "Mahinda Rajapaksha College – Homagama",
+        startPct: 82,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Education & Engineering Journey",
@@ -178,6 +331,29 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "achievements",
     domId: "achievements",
     shortLabel: "Achievements",
+    cues: [
+      {
+        id: "achievement-nasa",
+        label: "NASA Space Apps",
+        summary: "Galactic Problem Solver credential (2026)",
+        startPct: 0,
+        endPct: 38,
+      },
+      {
+        id: "achievement-tensorforge",
+        label: "TensorForge 2.0",
+        summary: "Outstanding Performance with Team Ascension (IEEE CS KDU)",
+        startPct: 38,
+        endPct: 72,
+      },
+      {
+        id: "achievement-codearena",
+        label: "CodeAréna'26",
+        summary: "Certificate of Appreciation with Team Zero Day (IET KDU)",
+        startPct: 72,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Achievements",
@@ -200,6 +376,29 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "certifications",
     domId: "certifications",
     shortLabel: "Certifications",
+    cues: [
+      {
+        id: "cert-sliit",
+        label: "SLIIT AI/ML Stage 1",
+        summary: "AI/ML Engineer Stage 1 certification",
+        startPct: 0,
+        endPct: 32,
+      },
+      {
+        id: "cert-google",
+        label: "Google Cloud AI Badges",
+        summary: "Generative AI, Large Language Models & Responsible AI",
+        startPct: 32,
+        endPct: 68,
+      },
+      {
+        id: "cert-cisco-uom",
+        label: "Cisco & UoM",
+        summary: "Introduction to Cybersecurity & Python for Beginners",
+        startPct: 68,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Licenses & Certifications",
@@ -222,6 +421,22 @@ export const VOICE_TOUR_SECTIONS: VoiceSectionScript[] = [
     id: "contact",
     domId: "contact",
     shortLabel: "Contact",
+    cues: [
+      {
+        id: "contact-form",
+        label: "Comms Transmitter",
+        summary: "Direct message form on this page",
+        startPct: 0,
+        endPct: 50,
+      },
+      {
+        id: "contact-links",
+        label: "Direct Channels & CV",
+        summary: "Email, GitHub, LinkedIn, and downloadable Resume",
+        startPct: 50,
+        endPct: 100,
+      },
+    ],
     translations: {
       en: {
         title: "Contact",

@@ -24,6 +24,7 @@ export interface SpeakOptions {
   rate?: number;
   pitch?: number;
   volume?: number;
+  startRatio?: number;
   onSegmentProgress?: (completed: number, total: number) => void;
   onComplete?: () => void;
   onError?: (reason: string) => void;
@@ -341,8 +342,13 @@ export function useSpeechSynthesis(activeLanguage: VoiceLanguage = "en"): UseSpe
         // ignore
       }
 
+      const startIndex =
+        typeof options.startRatio === "number" && options.startRatio > 0
+          ? Math.min(segments.length - 1, Math.max(0, Math.floor(options.startRatio * segments.length)))
+          : 0;
+
       setError(null);
-      setProgress(0);
+      setProgress(Math.round((startIndex / segments.length) * 100));
       updateStatus("speaking");
 
       const speakAtIndex = (index: number) => {
@@ -397,7 +403,7 @@ export function useSpeechSynthesis(activeLanguage: VoiceLanguage = "en"): UseSpe
         synth.speak(utterance);
       };
 
-      speakAtIndex(0);
+      speakAtIndex(startIndex);
       return true;
     },
     [updateStatus, voiceByLang, voices]
