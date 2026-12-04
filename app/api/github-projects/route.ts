@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const rateLimit = checkRateLimit(`github-sync:${clientIp}`, 60, 60 * 1000);
 
   const cacheHeaders = {
-    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
     "X-Content-Type-Options": "nosniff",
   };
 
@@ -41,8 +41,11 @@ export async function GET(request: Request) {
     );
   }
 
+  const { searchParams } = new URL(request.url);
+  const bypassCache = searchParams.get("refresh") === "1";
+
   try {
-    const liveProjects = await fetchGitHubProjects();
+    const liveProjects = await fetchGitHubProjects({ bypassCache });
     const projects =
       liveProjects.length > 0 ? liveProjects : fallbackProjects;
 

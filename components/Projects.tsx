@@ -237,12 +237,16 @@ export default function Projects({
   const inFlightRef = useRef(false);
   const reduceMotion = useReducedMotion();
 
-  const loadGitHubProjects = useCallback(async (signal?: AbortSignal) => {
-    if (inFlightRef.current) return;
-    inFlightRef.current = true;
+  const loadGitHubProjects = useCallback(
+    async (signal?: AbortSignal, forceRefresh = false) => {
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
 
-    try {
-      const res = await fetch("/api/github-projects", { signal });
+      try {
+        const endpoint = forceRefresh
+          ? "/api/github-projects?refresh=1"
+          : "/api/github-projects";
+        const res = await fetch(endpoint, { signal, cache: "no-store" });
       if (!res.ok) {
         throw new Error(`Sync request failed (${res.status})`);
       }
@@ -283,7 +287,7 @@ export default function Projects({
   const handleRetrySync = () => {
     setSyncState("syncing");
     setSyncError(null);
-    void loadGitHubProjects();
+    void loadGitHubProjects(undefined, true);
   };
 
   useEffect(() => {

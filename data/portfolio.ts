@@ -186,19 +186,6 @@ export const featuredProjects: FeaturedProject[] = [
   },
   {
     id: 3,
-    title: "Serenity AI Companion",
-    description:
-      "Developed an empathetic AI companion supporting English, Sinhala and Tamil. Features include voice and text interaction, emotion-aware responses and a session-based mood journal.",
-    longDescription:
-      "Multilingual voice & text companion built around low-latency speech loops and grounded mental-health support.",
-    imageUrl: "/projects/serenity-showcase.png",
-    tags: ["React", "Node.js", "Express", "Google Gemini", "Web Audio API"],
-    github: "https://github.com/maleesha-maddegoda/serenity-ai-companion",
-    role: "Full-Stack & AI Developer",
-    reversed: false,
-  },
-  {
-    id: 4,
     title: "Legal Mind AI",
     description:
       "Created a legal-document analysis application for clause-risk assessment, document summarisation and deadline extraction, with Google Calendar synchronisation.",
@@ -208,7 +195,7 @@ export const featuredProjects: FeaturedProject[] = [
     tags: ["React", "FastAPI", "Google Gemini", "MySQL", "Google Calendar API"],
     github: "https://github.com/maleesha-maddegoda/legal-mind-ai",
     role: "AI & Backend Architect",
-    reversed: true,
+    reversed: false,
   },
 ];
 
@@ -246,21 +233,21 @@ export const minorProjects: MinorProject[] = [
     stars: 0,
   },
   {
-    title: "Serenity AI Companion",
-    description:
-      "Developed an empathetic AI companion supporting English, Sinhala and Tamil. Features include voice and text interaction, emotion-aware responses and a session-based mood journal.",
-    tags: ["React", "Node.js", "Express", "Google Gemini", "Web Audio API"],
-    category: "AI / ML",
-    github: "https://github.com/maleesha-maddegoda/serenity-ai-companion",
-    stars: 0,
-  },
-  {
     title: "Legal Mind AI",
     description:
       "Created a legal-document analysis application for clause-risk assessment, document summarisation and deadline extraction, with Google Calendar synchronisation.",
     tags: ["React", "FastAPI", "Google Gemini", "MySQL", "Google Calendar API"],
     category: "Fullstack",
     github: "https://github.com/maleesha-maddegoda/legal-mind-ai",
+    stars: 0,
+  },
+  {
+    title: "Romeo And Juliet",
+    description:
+      "A modern, full-stack luxury gifting marketplace with separated React frontend, Node.js/Express REST API, and relational database schemas. Features glassmorphic UI, dynamic collections, and instant checkout.",
+    tags: ["TypeScript", "React", "Node.js", "Express"],
+    category: "Fullstack",
+    github: "https://github.com/maleesha-maddegoda/romeo-and-juliet",
     stars: 0,
   },
   {

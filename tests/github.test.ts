@@ -71,7 +71,7 @@ describe("GitHub project utilities & API resilience", () => {
     expect(deduplicateProjects(dupes)).toHaveLength(2);
   });
 
-  it("fetches, validates, filters profile repo, and caches results", async () => {
+  it("fetches, validates, filters profile and private repos, and caches results", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -79,6 +79,8 @@ describe("GitHub project utilities & API resilience", () => {
       json: async () => [
         makeRepo({ id: 1, name: "maleesha-maddegoda" }),
         makeRepo({ id: 2, name: "earth-scope", html_url: "https://github.com/maleesha-maddegoda/earth-scope" }),
+        makeRepo({ id: 3, name: "serenity-ai-companion", private: true }),
+        makeRepo({ id: 4, name: "secret-internal-repo", visibility: "private" }),
         { invalid: true },
       ],
     });

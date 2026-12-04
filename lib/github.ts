@@ -12,6 +12,8 @@ export interface GitHubRepo {
   stargazers_count: number;
   fork: boolean;
   archived: boolean;
+  private?: boolean;
+  visibility?: string;
   pushed_at: string;
   created_at: string;
 }
@@ -28,7 +30,7 @@ export class GitHubRateLimitError extends Error {
 const GITHUB_USERNAME =
   personalInfo.github?.replace(/\/$/, "").split("/").pop() || "maleesha-maddegoda";
 
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 15_000;
 let cachedProjects: { data: MinorProject[]; expiresAt: number } | null = null;
 let inFlightFetch: Promise<MinorProject[]> | null = null;
 
@@ -295,7 +297,7 @@ export async function fetchGitHubProjects(options?: {
   inFlightFetch = (async () => {
     const url = `https://api.github.com/users/${encodeURIComponent(
       GITHUB_USERNAME
-    )}/repos?sort=pushed&direction=desc&per_page=100`;
+    )}/repos?type=public&sort=pushed&direction=desc&per_page=100`;
 
     const headers: Record<string, string> = {
       Accept: "application/vnd.github.v3+json",
@@ -310,7 +312,7 @@ export async function fetchGitHubProjects(options?: {
     const response = await fetch(url, {
       headers,
       signal: AbortSignal.timeout(timeoutMs),
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
 
     if (
@@ -336,7 +338,12 @@ export async function fetchGitHubProjects(options?: {
     const validRepos = payload.filter(isValidGitHubRepo);
 
     const mapped: MinorProject[] = validRepos
-      .filter((repo) => repo.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase())
+      .filter(
+        (repo) =>
+          repo.private !== true &&
+          repo.visibility !== "private" &&
+          repo.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase()
+      )
       .map((repo) => {
         const category = categorizeRepo(repo);
         const title = formatRepoTitle(repo.name);
