@@ -550,7 +550,7 @@ export default function VeeBot() {
     <div
       ref={rootRef}
       className="vee pointer-events-none fixed right-3 z-[80] flex flex-col items-end gap-3 sm:right-6"
-      style={{ bottom: 10 + lift }}
+      style={{ "--vee-lift": `${10 + lift}px` } as React.CSSProperties}
       data-state={awake ? "awake" : "asleep"}
       data-mood={happy ? "happy" : undefined}
       data-boot={booting ? "true" : undefined}
@@ -693,7 +693,7 @@ export default function VeeBot() {
         {!open && (
           <span
             className={`vee-bubble pointer-events-none absolute bottom-[62%] right-[88%] whitespace-nowrap border border-[var(--border-color)] bg-[var(--surface-primary)]/95 px-3.5 py-2 font-mono text-[0.78rem] font-medium text-[var(--text-primary)] shadow-[var(--shadow-card)] transition-opacity duration-200 ${
-              intro ? "vee-bubble--intro opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+              intro ? "vee-bubble--intro opacity-100 max-md:max-w-[calc(100vw-6.5rem)] max-md:whitespace-normal" : "max-md:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
             }`}
             aria-hidden="true"
           >

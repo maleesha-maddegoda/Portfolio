@@ -7,16 +7,16 @@ import SectionHeader from "@/components/SectionHeader";
 
 export default function Experience() {
   return (
-    <section id="experience" className="wrap py-[120px] bg-transparent relative">
+    <section id="experience" className="wrap py-[120px] max-md:py-20 bg-transparent relative">
       <SectionHeader
         title="Experience & Education"
         subtitle="Mission logs, engineering objectives, and academic trajectories in Artificial Intelligence and Computing."
         listenSectionId="experience"
       />
 
-      <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-12">
+      <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-12 max-md:gap-10">
         {/* ── Industry Experience / Active Mission ── */}
-        <div className="lg:sticky lg:top-[100px] self-start">
+        <div className="lg:sticky lg:top-[100px] self-start min-w-0">
           <div className="flex items-center gap-2 mb-4">
             <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
@@ -32,14 +32,14 @@ export default function Experience() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.6 }}
-                className="bg-[var(--surface-primary)] border border-[var(--border-color)] p-7 md:p-9 relative shadow-[var(--shadow-card)]"
+                className="bg-[var(--surface-primary)] border border-[var(--border-color)] p-7 max-md:p-5 md:p-9 relative shadow-[var(--shadow-card)]"
               >
                 <div className="absolute top-2 left-2 w-2.5 h-2.5 border-t-2 border-l-2 border-[var(--accent)]" />
                 <div className="absolute top-2 right-2 w-2.5 h-2.5 border-t-2 border-r-2 border-[var(--accent)]" />
                 <div className="absolute bottom-2 left-2 w-2.5 h-2.5 border-b-2 border-l-2 border-[var(--accent)]" />
                 <div className="absolute bottom-2 right-2 w-2.5 h-2.5 border-b-2 border-r-2 border-[var(--accent)]" />
 
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <span className="inline-block font-mono text-[0.72rem] font-semibold bg-[var(--accent-highlight)] border border-[var(--border-color)] text-[var(--accent)] px-2.5 py-1">
                     {item.period}
                   </span>
@@ -85,7 +85,7 @@ export default function Experience() {
         </div>
 
         {/* ── Academic Journey ── */}
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-4">
             <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
@@ -93,7 +93,7 @@ export default function Experience() {
             </h3>
           </div>
 
-          <div className="border-t border-[var(--border-color)]">
+          <div className="border-t border-[var(--border-color)] max-md:border-l max-md:border-[var(--border-color)] max-md:pl-5 max-md:ml-1.5">
             {education.map((item, i) => (
               <motion.div
                 key={item.degree}
@@ -101,9 +101,13 @@ export default function Experience() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="grid md:grid-cols-[140px_1fr] gap-4 md:gap-6 py-8 border-b border-[var(--border-color)] group"
+                className="relative grid md:grid-cols-[140px_1fr] gap-4 md:gap-6 py-8 max-md:py-6 border-b border-[var(--border-color)] group min-w-0"
               >
-                <div className="flex flex-col items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="md:hidden absolute -left-[25px] top-7 h-2.5 w-2.5 rounded-full bg-[var(--accent)] ring-4 ring-[var(--bg-primary)]"
+                />
+                <div className="flex flex-col items-start gap-3 min-w-0">
                   <span className="font-mono text-xs font-bold text-[var(--accent)] tracking-wider">{item.period}</span>
                   {item.logo && (
                     <div className="p-2 bg-[var(--surface-primary)] border border-[var(--border-color)] rounded shadow-[var(--shadow-card)]">
@@ -119,7 +123,7 @@ export default function Experience() {
                   )}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <h4 className="font-heading text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                     {item.degree}
                   </h4>

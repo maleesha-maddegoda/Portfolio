@@ -14,7 +14,7 @@ export default function Toolkit() {
   const isDark = theme === "dark";
 
   return (
-    <section id="skills" className="py-[120px] bg-[var(--bg-primary)] relative">
+    <section id="skills" className="py-[120px] max-md:py-20 bg-[var(--bg-primary)] relative">
       <div className="wrap">
         <SectionHeader
           title="Tech Stack"
@@ -26,7 +26,7 @@ export default function Toolkit() {
         <motion.div
           role="tablist"
           aria-label="Technology skill categories"
-          className="flex flex-wrap gap-2.5 mb-10"
+          className="flex flex-wrap gap-2.5 mb-10 max-md:mb-7 max-md:flex-nowrap max-md:overflow-x-auto max-md:max-w-full max-md:pb-2 max-md:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -39,7 +39,7 @@ export default function Toolkit() {
               role="tab"
               aria-selected={activeCategory === i}
               onClick={() => setActiveCategory(i)}
-              className={`relative flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-wider border overflow-hidden transition-all duration-200 ${
+              className={`relative flex items-center gap-2 px-4 py-2 max-md:shrink-0 max-md:whitespace-nowrap max-md:min-h-[44px] font-mono text-xs uppercase tracking-wider border overflow-hidden transition-all duration-200 ${
                 activeCategory === i
                   ? "text-[var(--accent-contrast)] font-bold border-[var(--accent)] shadow-[var(--shadow-card)]"
                   : "bg-[var(--surface-primary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -85,7 +85,7 @@ export default function Toolkit() {
                     y: -4,
                     borderColor: "var(--accent)",
                   }}
-                  className="group relative overflow-hidden flex flex-col items-center justify-center gap-3 p-5 bg-[var(--surface-primary)] border border-[var(--border-color)] shadow-[var(--shadow-card)] cursor-default transition-all duration-300"
+                  className="group relative overflow-hidden min-w-0 flex flex-col items-center justify-center gap-3 p-5 max-md:p-4 bg-[var(--surface-primary)] border border-[var(--border-color)] shadow-[var(--shadow-card)] cursor-default transition-all duration-300"
                 >
                   <div className="absolute top-1 left-1 w-1.5 h-1.5 border-t border-l border-[var(--border-color)] group-hover:border-[var(--accent)] transition-colors" />
                   <div className="absolute top-1 right-1 w-1.5 h-1.5 border-t border-r border-[var(--border-color)] group-hover:border-[var(--accent)] transition-colors" />
@@ -110,7 +110,7 @@ export default function Toolkit() {
                     />
                   ) : null}
 
-                  <span className="relative font-mono text-[0.75rem] text-center text-[var(--text-secondary)] tracking-wide leading-tight group-hover:text-[var(--text-primary)] transition-colors duration-200">
+                  <span className="relative font-mono text-[0.75rem] text-center text-[var(--text-secondary)] tracking-wide leading-tight break-words max-w-full group-hover:text-[var(--text-primary)] transition-colors duration-200">
                     {skill.name}
                   </span>
                 </motion.div>

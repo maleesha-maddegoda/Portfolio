@@ -94,17 +94,17 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" className="wrap py-[120px] relative">
+    <section id="about" className="wrap py-[120px] max-md:py-20 relative">
       <SectionHeader
         title="About Me"
         subtitle="Identity profile and technical capabilities of an AI & ML Engineer and Full-Stack Developer."
         listenSectionId="about"
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-12 gap-4">
         {/* ── Left Column: 3D Physics Lanyard ── */}
         <motion.div
-          className="col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative lg:-mt-14 z-20 overflow-visible"
+          className="col-span-1 min-[360px]:col-span-2 lg:col-span-4 lg:row-span-2 flex flex-col justify-start relative lg:-mt-14 z-20 overflow-visible"
           custom={0}
           variants={fadeUp}
           initial="hidden"
@@ -113,7 +113,7 @@ export default function About() {
         >
           <div
             ref={lanyardHostRef}
-            className="relative w-full h-[520px] md:h-[560px] overflow-visible touch-pan-y"
+            className="relative w-full max-md:h-[380px] max-md:overflow-hidden md:h-[560px] overflow-visible touch-pan-y"
             style={{ touchAction: "pan-y" }}
           >
             {inView && preloaderReady ? <Lanyard /> : <LanyardSkeleton />}
@@ -145,7 +145,7 @@ export default function About() {
 
         {/* ── Bio Terminal Cell ── */}
         <motion.div
-          className="col-span-2 lg:col-span-8 p-7 md:p-9 bg-[var(--surface-primary)] border border-[var(--border-color)] relative shadow-[var(--shadow-card)]"
+          className="col-span-1 min-[360px]:col-span-2 lg:col-span-8 p-7 max-md:p-5 max-md:pt-9 md:p-9 bg-[var(--surface-primary)] border border-[var(--border-color)] relative shadow-[var(--shadow-card)] min-w-0"
           custom={1}
           variants={fadeUp}
           initial="hidden"
@@ -184,7 +184,7 @@ export default function About() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="col-span-1 lg:col-span-2 min-h-[140px] p-5 bg-[var(--surface-primary)] border border-[var(--border-color)] relative flex flex-col justify-between transition-all duration-300 hover:border-[var(--accent)] hover:shadow-[var(--shadow-card)] group"
+            className="col-span-1 lg:col-span-2 min-h-[140px] max-md:min-h-[124px] p-5 max-md:p-4 md:p-5 bg-[var(--surface-primary)] border border-[var(--border-color)] relative flex flex-col justify-between transition-all duration-300 hover:border-[var(--accent)] hover:shadow-[var(--shadow-card)] group"
           >
             <div className="flex items-center justify-between font-mono text-[0.68rem] tracking-widest text-[var(--text-secondary)] uppercase">
               <span>STAT::0{i + 1}</span>
@@ -203,7 +203,7 @@ export default function About() {
 
         {/* ── Active Neural-Network Tooling ── */}
         <motion.div
-          className="col-span-2 lg:col-span-12 p-6 md:p-7 bg-[var(--bg-secondary)] border border-[var(--border-color)]"
+          className="col-span-1 min-[360px]:col-span-2 lg:col-span-12 p-6 max-md:p-5 md:p-7 bg-[var(--bg-secondary)] border border-[var(--border-color)]"
           custom={6}
           variants={fadeUp}
           initial="hidden"

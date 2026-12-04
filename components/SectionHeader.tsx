@@ -30,15 +30,15 @@ export default function SectionHeader({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.55 }}
-      className="mb-14"
+      className="mb-14 max-md:mb-9"
     >
-      <div className="flex flex-wrap items-center gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
-          <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--accent)] font-semibold">
+      <div className="flex flex-wrap items-center gap-3 mb-3 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <span className="w-1.5 h-1.5 shrink-0 bg-[var(--accent)]" />
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--accent)] font-semibold break-words min-w-0">
             MODULE::{moduleId}
           </span>
-          <span className="h-px w-8 bg-[var(--border-color)] ml-1" />
+          <span className="h-px w-8 shrink-0 bg-[var(--border-color)] ml-1" />
         </div>
         {listenSectionId && <SectionListenButton sectionId={listenSectionId} />}
       </div>

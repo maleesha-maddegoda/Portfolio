@@ -51,7 +51,7 @@ function SplinePlaceholder({
         <button
           type="button"
           onClick={onActivate}
-          className="mt-4 h-9 pointer-events-auto px-4 py-2 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors shadow-[var(--shadow-card)]"
+          className="mt-4 h-9 max-md:min-h-[44px] max-md:h-auto pointer-events-auto px-4 py-2 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors shadow-[var(--shadow-card)]"
         >
           ACTIVATE 3D SCENE
         </button>

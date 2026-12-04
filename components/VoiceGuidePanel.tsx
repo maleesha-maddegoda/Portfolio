@@ -73,7 +73,7 @@ export default function VoiceGuidePanel() {
           animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
           transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-          className="fixed z-[75] top-[80px] right-4 sm:right-6 w-[min(390px,calc(100vw-2rem))] sm:max-h-[calc(100svh-195px)] max-sm:top-auto max-sm:bottom-[84px] max-sm:left-3 max-sm:right-3 max-sm:w-auto max-sm:max-h-[74svh] overflow-y-auto border border-[var(--border-color)] bg-[var(--surface-primary)] text-[var(--text-primary)] shadow-[var(--shadow-card)]"
+          className="fixed z-[75] top-[80px] right-4 sm:right-6 w-[min(390px,calc(100vw-2rem))] sm:max-h-[calc(100svh-195px)] max-md:top-auto max-md:bottom-[calc(92px+env(safe-area-inset-bottom,0px))] max-md:left-3 max-md:right-3 max-md:w-auto max-md:max-h-[calc(100svh-180px)] overflow-y-auto border border-[var(--border-color)] bg-[var(--surface-primary)] text-[var(--text-primary)] shadow-[var(--shadow-card)]"
         >
           {/* Corner HUD accents */}
           <div className="pointer-events-none absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--accent)]" />

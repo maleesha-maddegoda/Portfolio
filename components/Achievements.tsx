@@ -89,7 +89,7 @@ export default function Achievements() {
   const [viewing, setViewing] = useState<Achievement | null>(null);
 
   return (
-    <section id="achievements" className="wrap py-[120px] bg-transparent relative">
+    <section id="achievements" className="wrap py-[120px] max-md:py-20 bg-transparent relative">
       <SectionHeader
         title="Achievements"
         subtitle="Competitions, hackathons, and innovation challenges undertaken with distinguished technical results."
@@ -104,7 +104,7 @@ export default function Achievements() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, ease: "easeOut", delay: i * 0.1 }}
-            className="group flex flex-col p-6 sm:p-7 border border-[var(--border-color)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--accent)] hover:-translate-y-1 relative"
+            className="group flex flex-col p-6 sm:p-7 max-md:p-5 min-w-0 border border-[var(--border-color)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--accent)] hover:-translate-y-1 relative"
           >
             <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
             <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--border-color)] group-hover:border-[var(--accent)]" />
@@ -151,7 +151,7 @@ export default function Achievements() {
 
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[var(--surface-primary)]/95 border border-[var(--accent)] text-[var(--accent)] font-mono text-[10px] font-bold tracking-wider uppercase opacity-0 group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[var(--shadow-card)]"
+                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[var(--surface-primary)]/95 border border-[var(--accent)] text-[var(--accent)] font-mono text-[10px] font-bold tracking-wider uppercase max-md:opacity-100 md:opacity-0 md:group-hover/cert:opacity-100 transition-opacity flex items-center gap-1.5 shadow-[var(--shadow-card)]"
                 >
                   <span>CLICK TO EXPAND</span>
                   <span>⤢</span>
@@ -167,7 +167,7 @@ export default function Achievements() {
                   <button
                     type="button"
                     onClick={() => setViewing(item)}
-                    className="inline-flex items-center gap-2 px-4 py-2 border border-[var(--accent)] bg-[var(--surface-secondary)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200"
+                    className="inline-flex items-center gap-2 px-4 py-2 max-md:min-h-[44px] max-md:w-full max-md:justify-center border border-[var(--accent)] bg-[var(--surface-secondary)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200"
                     aria-label={`View ${item.title} credentials`}
                   >
                     <span>VIEW CREDENTIALS</span>

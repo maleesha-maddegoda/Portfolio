@@ -52,7 +52,7 @@ export default function Hero() {
   const isLight = theme === "light";
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-end pt-[clamp(84px,12vh,120px)] bg-[var(--bg-primary)] overflow-hidden">
+    <div className="relative max-md:min-h-0 min-h-screen flex flex-col justify-end pt-[clamp(84px,12vh,120px)] bg-[var(--bg-primary)] overflow-hidden">
       {/* Node-network background */}
       <NetworkBackground />
 
@@ -90,7 +90,7 @@ export default function Hero() {
       />
 
       {/* ── Interactive Spline Robot: own block under the text on phones, right side on desktop ── */}
-      <div className="relative order-2 w-full h-[360px] sm:h-[460px] z-0 pointer-events-none lg:order-none lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%] lg:pointer-events-auto">
+      <div className="relative order-2 w-full max-md:h-[270px] sm:h-[460px] z-0 pointer-events-none lg:order-none lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%] lg:pointer-events-auto">
         <div className="absolute inset-0">
           {/* Theme-compatible backdrop stage for the 3D robot */}
           <div
@@ -140,7 +140,7 @@ export default function Hero() {
 
       {/* ── Content (left column on desktop; robot fills the right) ── */}
       <div className="wrap relative z-10 order-1 pointer-events-none flex-1 flex items-center py-[clamp(14px,3.5vh,40px)]">
-        <div className="w-full lg:max-w-[56%]">
+        <div className="w-full min-w-0 lg:max-w-[56%]">
           {/* Telemetry HUD Indicators */}
           <div className="mb-[clamp(18px,3vh,32px)] flex flex-wrap items-center gap-2 font-mono text-[0.72rem] tracking-[0.16em] uppercase">
             <span className="inline-flex items-center gap-2 border border-[var(--border-accent)] bg-[var(--surface-primary)] px-3 py-1.5 text-[var(--text-primary)] shadow-[var(--shadow-card)]">
@@ -170,7 +170,7 @@ export default function Hero() {
           </div>
 
           {/* Giant Hero Headline */}
-          <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[var(--text-primary)]">
+          <h1 className="font-heading font-black uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(2.6rem,11vw,4.8rem)] lg:text-[clamp(3.6rem,min(6.8vw,10.5vh),6.6rem)] text-[var(--text-primary)] max-w-full">
             {firstName}
             <span
               className="block"
@@ -187,7 +187,7 @@ export default function Hero() {
           {/* Typewriter + bio, then CTAs */}
           <div className="flex flex-col gap-[clamp(16px,3vh,28px)] mt-[clamp(16px,3vh,28px)]">
             <div>
-              <div className="font-mono text-base sm:text-lg lg:text-xl font-medium h-[3.4rem] sm:h-[2.2rem] overflow-hidden mb-3 flex items-start sm:items-center gap-2">
+              <div className="font-mono text-base sm:text-lg lg:text-xl font-medium max-md:min-h-[3.6rem] max-md:h-auto md:h-[2.2rem] md:overflow-hidden mb-3 flex items-start sm:items-center gap-2">
                 <span className="text-[var(--accent)] font-bold">&gt;</span>
                 {mounted && reduceMotion ? (
                   <span className="text-[var(--accent)]">{personalInfo.typewriterPhrases[0]}</span>
@@ -208,14 +208,14 @@ export default function Hero() {
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:flex md:flex-wrap items-center gap-3.5 pt-1">
               <a
                 href="#projects"
                 onClick={(e) => {
                   e.preventDefault();
                   document.getElementById("projects")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2.5 px-7 py-3.5 bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200"
+                className="pointer-events-auto inline-flex items-center justify-center max-md:w-full min-[420px]:max-md:col-span-2 max-md:min-h-[44px] gap-2.5 px-7 py-3.5 bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200"
               >
                 EXPLORE MY WORK <span className="arrow-nudge">↗</span>
               </a>
@@ -223,7 +223,7 @@ export default function Hero() {
               <a
                 href={personalInfo.resumeLink}
                 download
-                className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3.5 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--text-primary)] font-mono text-sm font-bold tracking-wider uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
+                className="pointer-events-auto inline-flex items-center justify-center max-md:w-full max-md:min-h-[44px] gap-2.5 px-6 py-3.5 border border-[var(--border-accent)] bg-[var(--surface-primary)] text-[var(--text-primary)] font-mono text-sm font-bold tracking-wider uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
@@ -237,7 +237,7 @@ export default function Hero() {
                   e.preventDefault();
                   document.getElementById("contact")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2 px-5 py-3.5 border border-[var(--border-color)] bg-transparent text-[var(--text-secondary)] font-mono text-xs uppercase hover:text-[var(--accent)] hover:border-[var(--border-accent)] transition-colors"
+                className="pointer-events-auto inline-flex items-center justify-center max-md:w-full max-md:min-h-[44px] gap-2 px-5 py-3.5 border border-[var(--border-color)] bg-transparent text-[var(--text-secondary)] font-mono text-xs uppercase hover:text-[var(--accent)] hover:border-[var(--border-accent)] transition-colors"
               >
                 CONTACT TERMINAL
               </a>

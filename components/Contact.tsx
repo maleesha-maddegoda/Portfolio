@@ -7,8 +7,8 @@ import AlienPursuit from "@/components/AlienPursuit";
 import SectionListenButton from "@/components/SectionListenButton";
 
 const rowClass =
-  "flex items-center justify-between gap-4 py-3.5 border-b border-[var(--border-color)] font-mono text-sm text-[var(--text-primary)] transition-all duration-200 hover:pl-2 hover:text-[var(--accent)]";
-const rowValue = "min-w-0 font-mono text-xs text-[var(--text-secondary)] truncate";
+  "flex items-center justify-between gap-4 max-md:gap-3 py-3.5 max-md:min-h-[48px] border-b border-[var(--border-color)] font-mono text-sm text-[var(--text-primary)] transition-all duration-200 hover:pl-2 max-md:hover:pl-0 hover:text-[var(--accent)]";
+const rowValue = "min-w-0 font-mono text-xs text-[var(--text-secondary)] truncate text-right";
 
 const inputClass =
   "w-full bg-[var(--surface-secondary)] border border-[var(--border-color)] px-4 py-3.5 text-sm font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none transition-all duration-200 focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]";
@@ -139,7 +139,7 @@ export default function Contact() {
 
   return (
     <div id="contact" className="flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] relative">
-      <section className="relative w-full flex-1 flex flex-col justify-center pt-[120px] pb-[130px] overflow-hidden">
+      <section className="relative w-full flex-1 flex flex-col justify-center pt-[120px] pb-[130px] max-md:pt-20 max-md:pb-16 overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute -right-[250px] -bottom-[250px] w-[700px] h-[700px] rounded-full pointer-events-none"
@@ -175,14 +175,14 @@ export default function Contact() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-12 lg:gap-x-16 items-start">
+          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-12 lg:gap-x-16 max-md:gap-8 items-start">
             {/* Details & Links */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="bg-[var(--surface-primary)] p-8 border border-[var(--border-color)] relative shadow-[var(--shadow-card)]"
+              className="bg-[var(--surface-primary)] p-8 max-md:p-5 min-w-0 border border-[var(--border-color)] relative shadow-[var(--shadow-card)]"
             >
               <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-[var(--accent)]" />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-[var(--accent)]" />
@@ -207,7 +207,7 @@ export default function Contact() {
                   title="Copy email to clipboard"
                   className={`${rowClass} w-full text-left`}
                 >
-                  <span className="text-[var(--accent)] font-semibold">EMAIL</span>
+                  <span className="text-[var(--accent)] font-semibold shrink-0">EMAIL</span>
                   <span className={rowValue}>
                     {copied ? (
                       <span className="text-[var(--accent)] font-bold">COPIED TO CLIPBOARD ◈</span>
@@ -223,7 +223,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[var(--accent)] font-semibold">GITHUB</span>
+                  <span className="text-[var(--accent)] font-semibold shrink-0">GITHUB</span>
                   <span className={rowValue}>{displayUrl(personalInfo.github)} <span className="arrow-nudge">↗</span></span>
                 </a>
 
@@ -233,7 +233,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[var(--accent)] font-semibold">LINKEDIN</span>
+                  <span className="text-[var(--accent)] font-semibold shrink-0">LINKEDIN</span>
                   <span className={rowValue}>{displayUrl(personalInfo.linkedin)} <span className="arrow-nudge">↗</span></span>
                 </a>
 
@@ -243,7 +243,7 @@ export default function Contact() {
                   rel="noopener noreferrer"
                   className={rowClass}
                 >
-                  <span className="text-[var(--accent)] font-semibold">RESUME / CV</span>
+                  <span className="text-[var(--accent)] font-semibold shrink-0">RESUME / CV</span>
                   <span className={rowValue}>PDF_DOWNLOAD ↓</span>
                 </a>
               </div>
@@ -253,7 +253,7 @@ export default function Contact() {
             <motion.form
               onSubmit={handleSubmit}
               noValidate
-              className="bg-[var(--surface-primary)] p-8 border border-[var(--border-color)] relative shadow-[var(--shadow-card)] grid gap-4"
+              className="bg-[var(--surface-primary)] p-8 max-md:p-5 min-w-0 border border-[var(--border-color)] relative shadow-[var(--shadow-card)] grid gap-4"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -349,7 +349,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="mt-2 inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200 disabled:opacity-50"
+                className="mt-2 inline-flex items-center justify-center gap-2.5 px-7 py-4 max-md:w-full max-md:min-h-[48px] bg-[var(--accent)] text-[var(--accent-contrast)] font-mono text-sm font-bold tracking-wider uppercase hover:bg-[var(--accent-secondary)] shadow-[var(--shadow-card)] transition-all duration-200 disabled:opacity-50"
               >
                 {status === "sending" ? (
                   <span>ENCRYPTING &amp; TRANSMITTING...</span>
@@ -377,7 +377,7 @@ export default function Contact() {
 
       <AlienPursuit />
 
-      <footer className="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] py-6 font-mono text-xs">
+      <footer className="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] py-6 max-md:pb-[calc(104px+env(safe-area-inset-bottom,0px))] font-mono text-xs">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 bg-[var(--accent)] rounded-full" aria-hidden="true" />
@@ -394,7 +394,7 @@ export default function Contact() {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="inline-flex items-center gap-2 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+            className="inline-flex items-center gap-2 max-md:min-h-[44px] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
           >
             <span>RETURN TO TOP</span>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

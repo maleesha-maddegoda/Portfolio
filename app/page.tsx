@@ -9,6 +9,7 @@ import Certifications from "@/components/Certifications";
 import Contact from "@/components/Contact";
 import ClientVeeBot from "@/components/ClientVeeBot";
 import SideRails from "@/components/SideRails";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import { SHOW_ACHIEVEMENTS } from "@/lib/sections";
 import { minorProjects } from "@/data/portfolio";
 
@@ -37,6 +38,9 @@ export default function Home() {
 
       {/* MAVIX, the interactive portfolio guide (bottom-right) */}
       <ClientVeeBot />
+
+      {/* Mobile-only floating glassmorphism bottom navigation (< 768px) */}
+      <MobileBottomNav />
     </main>
   );
 }

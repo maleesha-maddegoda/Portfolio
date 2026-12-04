@@ -172,7 +172,7 @@ export default function Nav() {
             aria-label={menuOpen ? "Close mobile menu" : "Open mobile menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-menu"
-            className="xl:hidden p-2 text-[var(--accent)] border border-[var(--border-color)] bg-[var(--surface-primary)] hover:bg-[var(--accent-highlight)] transition-colors"
+            className="hidden md:inline-flex xl:hidden p-2 text-[var(--accent)] border border-[var(--border-color)] bg-[var(--surface-primary)] hover:bg-[var(--accent-highlight)] transition-colors"
           >
             {menuOpen ? (
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -196,7 +196,7 @@ export default function Nav() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="xl:hidden overflow-hidden border-t border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)]"
+            className="hidden md:block xl:hidden overflow-hidden border-t border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-card)]"
           >
             <div className="wrap py-4 flex flex-col gap-1 font-mono text-[0.85rem]">
               {NAV_ITEMS.map(({ id, label }, i) => (

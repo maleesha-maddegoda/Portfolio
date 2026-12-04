@@ -738,7 +738,7 @@ function LanyardFallbackCard({
 }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center p-4 select-none">
-      <div className="w-[240px] sm:w-[260px] h-[360px] border-2 border-[var(--accent)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] relative flex flex-col overflow-hidden">
+      <div className="w-[240px] max-w-full sm:w-[260px] max-md:h-[310px] md:h-[360px] border-2 border-[var(--accent)] bg-[var(--surface-primary)] shadow-[var(--shadow-card)] relative flex flex-col overflow-hidden">
         <div className="h-3.5 bg-[var(--accent)] w-full flex items-center justify-center">
           <span className="font-mono text-[8px] font-bold text-[var(--accent-contrast)] tracking-widest uppercase">
             SLIIT // AI &amp; ML
@@ -823,6 +823,7 @@ export default function Lanyard() {
     () => true,
     () => false
   );
+  const isNarrowMobile = isClient && typeof window !== "undefined" && window.innerWidth < 768;
   const webglReady = isClient ? isWebGLSupported() && !prefersReducedMotion() : null;
 
   const fallbackUI = (
@@ -857,7 +858,7 @@ export default function Lanyard() {
       >
         <Canvas
           camera={{ position: [0, 0, 12], fov: 25 }}
-          dpr={[1, 2]}
+          dpr={isNarrowMobile ? [1, 1.5] : [1, 2]}
           gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener(
@@ -910,7 +911,7 @@ export default function Lanyard() {
             e.stopPropagation();
             setIsFlipped((prev) => !prev);
           }}
-          className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[var(--surface-primary)] border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-all font-mono text-[0.72rem] font-bold tracking-wider uppercase flex items-center gap-2 shadow-[var(--shadow-card)] cursor-pointer z-40 rounded-sm"
+          className="absolute bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 max-md:min-h-[44px] bg-[var(--surface-primary)] border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-all font-mono text-[0.72rem] font-bold tracking-wider uppercase flex items-center gap-2 shadow-[var(--shadow-card)] cursor-pointer z-40 rounded-sm whitespace-nowrap"
           title="Click to flip badge front and back"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-ping" />

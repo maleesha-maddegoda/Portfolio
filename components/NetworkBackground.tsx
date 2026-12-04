@@ -49,7 +49,7 @@ export default function NetworkBackground({ className = "" }: { className?: stri
     let isPageVisible = document.visibilityState !== "hidden";
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = width < 768 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.offsetWidth;
       height = canvas.offsetHeight;
       if (width <= 0 || height <= 0) return;
@@ -57,7 +57,7 @@ export default function NetworkBackground({ className = "" }: { className?: stri
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const maxNodes = width < 768 ? 28 : 55;
+      const maxNodes = width < 768 ? 18 : 55;
       const count = Math.min(maxNodes, Math.floor(width / 22));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * width,

@@ -130,7 +130,7 @@ function ProjectShowcaseBanner({ project }: { project: MinorProject }) {
   return (
     <div
       data-testid="dynamic-repo-showcase"
-      className="relative overflow-hidden rounded-xl aspect-[1400/860] bg-[#080B09] border border-[var(--border-color)] group-hover:border-[var(--accent)] transition-all duration-500 shadow-[var(--shadow-card)] p-5 sm:p-7 flex flex-col justify-between text-[#F4F7F2]"
+      className="relative overflow-hidden rounded-xl aspect-[1400/860] max-md:aspect-auto max-md:min-h-[210px] bg-[#080B09] border border-[var(--border-color)] group-hover:border-[var(--accent)] transition-all duration-500 shadow-[var(--shadow-card)] p-5 max-md:p-4 max-md:gap-3 sm:p-7 flex flex-col justify-between text-[#F4F7F2]"
     >
       {/* Ambient neural grid */}
       <div
@@ -319,7 +319,7 @@ export default function Projects({
       : allProjects.filter((p) => p.category === activeFilter);
 
   return (
-    <section id="projects" className="py-[120px] bg-[var(--bg-primary)] relative">
+    <section id="projects" className="py-[120px] max-md:py-20 bg-[var(--bg-primary)] relative">
       <div className="wrap">
         <SectionHeader
           title="Projects"
@@ -349,8 +349,8 @@ export default function Projects({
         ) : (
           <>
             {/* Live GitHub Sync Telemetry + Category Filter Controls */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-6 border-b border-[var(--border-color)]">
-              <div>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 pb-6 max-md:mb-10 max-md:pb-5 border-b border-[var(--border-color)]">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75"></span>
@@ -387,7 +387,7 @@ export default function Projects({
               <div
                 role="tablist"
                 aria-label="Filter projects by category"
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:max-w-full max-md:pb-2 max-md:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {filters.map((f) => (
                   <button
@@ -396,7 +396,7 @@ export default function Projects({
                     role="tab"
                     aria-selected={activeFilter === f}
                     onClick={() => setActiveFilter(f)}
-                    className={`relative font-mono text-xs uppercase tracking-wider px-3.5 py-2 border overflow-hidden transition-all duration-200 ${
+                    className={`relative font-mono text-xs uppercase tracking-wider px-3.5 py-2 max-md:shrink-0 max-md:whitespace-nowrap max-md:min-h-[44px] border overflow-hidden transition-all duration-200 ${
                       activeFilter === f
                         ? "text-[var(--accent-contrast)] font-bold border-[var(--accent)] shadow-[var(--shadow-card)]"
                         : "border-[var(--border-color)] bg-[var(--surface-primary)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -423,7 +423,7 @@ export default function Projects({
                 Select &quot;All&quot; to view all repositories.
               </div>
             ) : (
-              <div data-testid="projects-archive-grid" className="space-y-24 lg:space-y-28">
+              <div data-testid="projects-archive-grid" className="space-y-24 lg:space-y-28 max-md:space-y-14">
                 <AnimatePresence mode="popLayout">
                   {filteredProjects.map((project, idx) => {
                     const isReversed = idx % 2 === 1;
@@ -437,7 +437,7 @@ export default function Projects({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.97 }}
                         transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
-                        className="group/row grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0"
+                        className="group/row grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0 min-w-0"
                       >
                         {/* Left/Right Showcase Visual Banner */}
                         <a
@@ -445,7 +445,7 @@ export default function Projects({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${project.live ? "Open live site" : "View code"}: ${project.title}`}
-                          className={`group relative block lg:row-start-1 ${
+                          className={`group relative block min-w-0 lg:row-start-1 ${
                             isReversed
                               ? "lg:col-start-6 lg:col-end-13"
                               : "lg:col-start-1 lg:col-end-8"
@@ -456,7 +456,7 @@ export default function Projects({
 
                         {/* Overlapping Editorial Content Column */}
                         <div
-                          className={`relative z-10 lg:row-start-1 flex flex-col gap-4 ${
+                          className={`relative z-10 min-w-0 lg:row-start-1 flex flex-col gap-4 ${
                             isReversed
                               ? "lg:col-start-1 lg:col-end-7 lg:items-start lg:text-left"
                               : "lg:col-start-7 lg:col-end-13 lg:items-end lg:text-right"
@@ -495,7 +495,7 @@ export default function Projects({
                             </a>
                           </h3>
 
-                          <div className="w-full rounded-xl p-5 sm:p-6 bg-[var(--surface-elevated)]/95 backdrop-blur-md border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                          <div className="w-full rounded-xl p-5 max-md:p-4 sm:p-6 bg-[var(--surface-elevated)]/95 backdrop-blur-md border border-[var(--border-color)] shadow-[var(--shadow-card)]">
                             <p className="text-[var(--text-secondary)] text-sm sm:text-[0.94rem] leading-relaxed">
                               {project.description}
                             </p>
@@ -534,7 +534,7 @@ export default function Projects({
                               rel="noopener noreferrer"
                               aria-label={`${project.title} source code on GitHub`}
                               title="GitHub Repository"
-                              className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
+                              className="p-2 max-md:min-w-[44px] max-md:min-h-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
                             >
                               <GitHubIcon />
                             </a>
@@ -545,7 +545,7 @@ export default function Projects({
                                 rel="noopener noreferrer"
                                 aria-label={`${project.title} live site`}
                                 title="Open Live Deployment"
-                                className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
+                                className="p-2 max-md:min-w-[44px] max-md:min-h-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-highlight)] transition-all duration-200"
                               >
                                 <ExternalLinkIcon />
                               </a>

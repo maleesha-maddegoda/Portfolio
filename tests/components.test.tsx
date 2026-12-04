@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import Home from "@/app/page";
 import Nav from "@/components/Nav";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import Projects from "@/components/Projects";
 import Preloader from "@/components/Preloader";
 import ScrollRestoration from "@/components/ScrollRestoration";
@@ -224,5 +225,69 @@ describe("Portfolio UI & reliability suite", () => {
 
     unmount();
     window.removeEventListener(PRELOADER_DONE_EVENT, doneSpy);
+  });
+
+  it("11. MobileBottomNav renders 5 primary tabs, More sheet, Escape and outside-click close", async () => {
+    const scrollIntoViewMock = vi.fn();
+    const targetIds = ["home", "about", "projects", "skills", "experience", "achievements", "certifications", "contact"];
+    const nodes = targetIds.map((id) => {
+      const el = document.createElement("section");
+      el.id = id;
+      el.scrollIntoView = scrollIntoViewMock;
+      document.body.appendChild(el);
+      return el;
+    });
+
+    try {
+      render(<MobileBottomNav />);
+
+      const mobileNav = screen.getByRole("navigation", { name: /Mobile navigation/i });
+      expect(within(mobileNav).getByRole("button", { name: "Home" })).toBeInTheDocument();
+      expect(within(mobileNav).getByRole("button", { name: "About" })).toBeInTheDocument();
+      expect(within(mobileNav).getByRole("button", { name: "Projects" })).toBeInTheDocument();
+      expect(within(mobileNav).getByRole("button", { name: "Skills" })).toBeInTheDocument();
+
+      const moreBtn = within(mobileNav).getByRole("button", { name: "More" });
+      expect(moreBtn).toHaveAttribute("aria-expanded", "false");
+
+      fireEvent.click(within(mobileNav).getByRole("button", { name: "Projects" }));
+      expect(scrollIntoViewMock).toHaveBeenCalled();
+      expect(within(mobileNav).getByRole("button", { name: "Projects" })).toHaveAttribute(
+        "aria-current",
+        "location"
+      );
+
+      fireEvent.click(moreBtn);
+      expect(moreBtn).toHaveAttribute("aria-expanded", "true");
+      const moreMenu = screen.getByTestId("mobile-more-menu");
+      expect(within(moreMenu).getByRole("menuitem", { name: /Experience & Education/i })).toBeInTheDocument();
+      expect(within(moreMenu).getByRole("menuitem", { name: /Achievements/i })).toBeInTheDocument();
+      expect(within(moreMenu).getByRole("menuitem", { name: /Certifications/i })).toBeInTheDocument();
+      expect(within(moreMenu).getByRole("menuitem", { name: /Contact/i })).toBeInTheDocument();
+      expect(within(moreMenu).getByRole("menuitem", { name: /Download CV/i })).toHaveAttribute(
+        "href",
+        "/Resume.pdf"
+      );
+
+      fireEvent.keyDown(window, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByTestId("mobile-more-menu")).not.toBeInTheDocument();
+      });
+
+      fireEvent.click(moreBtn);
+      expect(screen.getByTestId("mobile-more-menu")).toBeInTheDocument();
+      fireEvent.pointerDown(document.body);
+      await waitFor(() => {
+        expect(screen.queryByTestId("mobile-more-menu")).not.toBeInTheDocument();
+      });
+
+      fireEvent.click(moreBtn);
+      fireEvent.click(screen.getByRole("menuitem", { name: /Contact/i }));
+      await waitFor(() => {
+        expect(screen.queryByTestId("mobile-more-menu")).not.toBeInTheDocument();
+      });
+    } finally {
+      nodes.forEach((n) => n.remove());
+    }
   });
 });
