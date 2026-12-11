@@ -89,7 +89,20 @@ export default function SplineScene({ onFailure }: { onFailure: () => void }) {
     let cancelled = false;
     let app: SplineApp | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
+    let loaded = false;
+    let visible = true;
 
+    const syncPlayback = () => {
+      if (!app || !loaded) return;
+      try {
+        if (visible && document.visibilityState !== "hidden") app.play();
+        else app.stop();
+      } catch {
+        // Ignore runtime playback errors
+      }
+    };
+    const onDocVisibility = () => syncPlayback();
     try {
       // Force the WebGL backend because @splinetool/runtime v2's auto-selected
       // WebGPU/TSL backend can throw GPUDepthStencilState pipeline errors in Chromium.
@@ -110,10 +123,21 @@ export default function SplineScene({ onFailure }: { onFailure: () => void }) {
         resizeObserver.observe(containerRef.current);
       }
 
+      if (typeof IntersectionObserver !== "undefined") {
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+          syncPlayback();
+        });
+        visibilityObserver.observe(canvas);
+      }
+      document.addEventListener("visibilitychange", onDocVisibility);
+
       app
         .load(SPLINE_SCENE_URL)
         .then(() => {
           if (cancelled) return;
+          loaded = true;
+          syncPlayback();
           cleanSplineChrome();
           cleanTimerRef.current = window.setTimeout(cleanSplineChrome, 300);
         })
@@ -127,6 +151,8 @@ export default function SplineScene({ onFailure }: { onFailure: () => void }) {
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
+      document.removeEventListener("visibilitychange", onDocVisibility);
       if (cleanTimerRef.current !== null) {
         window.clearTimeout(cleanTimerRef.current);
       }

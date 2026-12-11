@@ -30,7 +30,7 @@ import {
 } from "@react-three/rapier";
 import { MeshLineGeometry, MeshLineMaterial } from "meshline";
 import { personalInfo } from "@/data/portfolio";
-import { isWebGLSupported, prefersReducedMotion } from "@/lib/webgl";
+import { getDevice3DCapability, isWebGLSupported, prefersReducedMotion } from "@/lib/webgl";
 import { useTheme, type Theme } from "@/components/ThemeProvider";
 
 // Register custom Three.js objects with React Three Fiber
@@ -882,7 +882,9 @@ export default function Lanyard() {
     () => false
   );
   const isNarrowMobile = isClient && typeof window !== "undefined" && window.innerWidth < 768;
-  const webglReady = isClient ? isWebGLSupported() && !prefersReducedMotion() : null;
+  const webglReady = isClient
+    ? isWebGLSupported() && !prefersReducedMotion() && !getDevice3DCapability().constrainedMobile
+    : null;
 
   // Pause rendering + physics when the badge is scrolled out of view
   useEffect(() => {
