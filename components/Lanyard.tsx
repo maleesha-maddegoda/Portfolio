@@ -183,18 +183,71 @@ function drawBackCanvas(canvas: HTMLCanvasElement, theme: Theme) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
+  const textMain = isLight ? "#152015" : "#F4F7F2";
+  const textMuted = isLight ? "#4A5A48" : "rgba(244, 247, 242, 0.62)";
+  const monoFont = "'Courier New', monospace";
+
+  // Pass header label
+  ctx.fillStyle = primaryRim;
+  ctx.font = `bold 30px ${monoFont}`;
+  ctx.fillText("// IDENTIFICATION PASS //", w / 2, 190);
+
   ctx.shadowColor = isLight ? "transparent" : "rgba(163, 232, 135, 0.45)";
   ctx.shadowBlur = isLight ? 0 : 28;
 
-  ctx.fillStyle = isLight ? "#152015" : "#F4F7F2";
+  ctx.fillStyle = textMain;
   ctx.font = "bold 84px system-ui, -apple-system, sans-serif";
-  ctx.fillText("MALEESHA", w / 2, h / 2 - 55);
-  ctx.fillText("MADDEGODA", w / 2, h / 2 + 55);
+  ctx.fillText("MALEESHA", w / 2, 420);
+  ctx.fillText("MADDEGODA", w / 2, 530);
 
-  // Subtle Accent Bar under the name
+  // Accent bar under the name
   ctx.shadowBlur = 0;
-  ctx.fillStyle = isLight ? "#397A32" : "#A3E887";
-  ctx.fillRect(w / 2 - 120, h / 2 + 130, 240, 4);
+  ctx.fillStyle = primaryRim;
+  ctx.fillRect(w / 2 - 120, 610, 240, 4);
+
+  // Role / education details
+  ctx.fillStyle = textMain;
+  ctx.font = `bold 40px ${monoFont}`;
+  ctx.fillText("AI & ML ENGINEER", w / 2, 700);
+  ctx.fillStyle = textMuted;
+  ctx.font = `34px ${monoFont}`;
+  ctx.fillText("Computer Vision | Full-Stack", w / 2, 760);
+  ctx.fillText("SLIIT  |  B.Sc. (Hons) IT", w / 2, 830);
+  ctx.fillText("Sri Lanka", w / 2, 885);
+
+  // Status chip
+  ctx.fillStyle = isLight ? "rgba(57, 122, 50, 0.12)" : "rgba(163, 232, 135, 0.12)";
+  ctx.beginPath();
+  ctx.roundRect(w / 2 - 230, 950, 460, 70, 35);
+  ctx.fill();
+  ctx.strokeStyle = primaryRim;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = primaryRim;
+  ctx.beginPath();
+  ctx.arc(w / 2 - 175, 985, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = `bold 30px ${monoFont}`;
+  ctx.textAlign = "left";
+  ctx.fillText("OPEN TO OPPORTUNITIES", w / 2 - 150, 986);
+  ctx.textAlign = "center";
+
+  // Deterministic barcode strip
+  const barTop = 1110;
+  const barH = 110;
+  const barLeft = w / 2 - 260;
+  ctx.fillStyle = textMain;
+  let bx = barLeft;
+  let seed = 7;
+  while (bx < barLeft + 520) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const bw = 3 + (seed % 3) * 3;
+    ctx.fillRect(bx, barTop, bw, barH);
+    bx += bw + 3 + (seed % 2) * 3;
+  }
+  ctx.fillStyle = textMuted;
+  ctx.font = `26px ${monoFont}`;
+  ctx.fillText("MM-2028-AI-ML", w / 2, barTop + barH + 36);
 }
 
 /** Generate Strap Repeating Texture matched to active theme */
@@ -261,6 +314,7 @@ function LanyardScene({
   setIsFlipped: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { gl, viewport } = useThree();
+  const maxAniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
 
   // Load profile photo directly into GPU memory with Drei's useTexture
   const rawTexture = useTexture("/profile.jpg");
@@ -269,9 +323,10 @@ function LanyardScene({
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.repeat.set(0.75, 1);
     tex.offset.set(0.125, 0);
+    tex.anisotropy = maxAniso;
     tex.needsUpdate = true;
     return tex;
-  }, [rawTexture]);
+  }, [rawTexture, maxAniso]);
 
   const fixed = useRef<RapierRigidBody>(null!);
   const j1 = useRef<RapierRigidBody>(null!);
@@ -293,8 +348,9 @@ function LanyardScene({
   const backTexture = useMemo(() => {
     const tex = new THREE.CanvasTexture(backCanvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
     return tex;
-  }, [backCanvas]);
+  }, [backCanvas, maxAniso]);
 
   const strapTexture = useMemo(() => generateStrapTexture(theme), [theme]);
 
@@ -817,6 +873,8 @@ export default function Lanyard() {
   const [isDragging, setIsDragging] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [webglLost, setWebglLost] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   const isClient = useSyncExternalStore(
     subscribeNoop,
@@ -825,6 +883,17 @@ export default function Lanyard() {
   );
   const isNarrowMobile = isClient && typeof window !== "undefined" && window.innerWidth < 768;
   const webglReady = isClient ? isWebGLSupported() && !prefersReducedMotion() : null;
+
+  // Pause rendering + physics when the badge is scrolled out of view
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), {
+      threshold: 0,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [webglReady, webglLost]);
 
   const fallbackUI = (
     <LanyardFallbackCard
@@ -848,6 +917,7 @@ export default function Lanyard() {
   return (
     <LanyardErrorBoundary fallback={fallbackUI}>
       <div
+        ref={hostRef}
         className="w-full h-full relative select-none overflow-visible touch-pan-y"
         style={{
           cursor: isDragging ? "grabbing" : hovered ? "pointer" : "default",
@@ -857,6 +927,7 @@ export default function Lanyard() {
         }}
       >
         <Canvas
+          frameloop={onScreen ? "always" : "never"}
           camera={{ position: [0, 0, 12], fov: 25 }}
           dpr={isNarrowMobile ? [1, 1.5] : [1, 2]}
           gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
@@ -907,6 +978,7 @@ export default function Lanyard() {
         {/* Floating Interactive Badge Hint Button */}
         <button
           type="button"
+          aria-label={isFlipped ? "Flip badge to show photo" : "Flip badge to show name"}
           onClick={(e) => {
             e.stopPropagation();
             setIsFlipped((prev) => !prev);

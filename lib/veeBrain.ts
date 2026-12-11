@@ -55,7 +55,9 @@ type AnyProject = {
   github: string;
   live?: string;
 };
-const allProjects: AnyProject[] = [...featuredProjects, ...minorProjects];
+const allProjects: AnyProject[] = [...featuredProjects, ...minorProjects].filter(
+  (p, i, arr) => arr.findIndex((q) => q.github.toLowerCase() === p.github.toLowerCase()) === i
+);
 
 const GENERIC = new Set([
   "model", "system", "platform", "modern", "premium", "responsive", "portfolio", "website",

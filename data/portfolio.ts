@@ -275,6 +275,27 @@ export const minorProjects: MinorProject[] = [
     imageUrl: "/projects/portfolio-showcase.jpg",
     stars: 0,
   },
+  {
+    title: "The Cut Loft",
+    description:
+      "A modern unisex salon website with a dark, premium barbershop aesthetic and online booking.",
+    tags: ["React", "TypeScript"],
+    category: "Web Development",
+    github: "https://github.com/maleesha-maddegoda/The-Cut-Loft",
+    live: "https://salon-d3.vercel.app",
+    imageUrl: "/projects/cut-loft-poster.jpg",
+    stars: 0,
+  },
+  {
+    title: "Milo",
+    description:
+      "A glowing 3D holographic AI voice companion with hands-free, noise-filtered speech, real-time lip-sync and trilingual support (English, Sinhala and Tamil), powered by Gemini Live.",
+    tags: ["React", "Three.js", "Node.js", "Google Gemini"],
+    category: "AI / ML",
+    github: "https://github.com/maleesha-maddegoda/Milo",
+    imageUrl: "/projects/milo-poster.jpg",
+    stars: 0,
+  },
 ];
 
 // ─── EXPERIENCE ───────────────────────────────────────────
